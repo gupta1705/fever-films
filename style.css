@@ -31,19 +31,12 @@
 /* registered, so app.js can read the logo's place in px when it frames each cut clear of it */
 @property --big-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --big-bottom { syntax: "<length>"; inherits: true; initial-value: 0px; }
-/* the page colour (app.js sets it per chapter on :root). It eases once, on body, and the page and the bar both read the same moving
-   value, so on a fast scroll into or out of the gold About the bar can never show a band of the old colour over the type. (Eased on
-   :root, it restyled the whole page every frame of the change, which halved the frame rate on a mid phone.) */
-@property --bg-now { syntax: "<color>"; inherits: false; initial-value: #0b0a08; }
-body, .chrome, .chrome::before, .chrome::after { --bg-now: inherit; }
-body { transition: --bg-now .9s ease; }
-
 *, *::before, *::after { box-sizing: border-box; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 body {
-  margin: 0; background: var(--bg-now, var(--bg)); color: var(--ivory);
+  margin: 0; background: var(--bg); color: var(--ivory);
   font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
 }
 ::selection { background: var(--gold); color: var(--bg); }
@@ -70,23 +63,17 @@ button { font: inherit; color: inherit; }
 html.is-opening { overflow: hidden; }
 .is-opening .mark { visibility: hidden; } /* the flying logo lands exactly where this one sits */
 
-/* ---------- chrome: 1st December's restraint, done as Fever. The logo sits big at the foot of the hero and docks top-left as you
-   scroll (the opening lands on it); top-right, one solid block: the brief in gold, Menu in black, so both read over the brightest cut,
-   black, the brand colours and the gold About. Past the hero the bar takes the section's colour, so content never runs under the logo. ---------- */
+/* ---------- fixed header and docked logo ---------- */
 .chrome {
   position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: var(--bar);
   display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--gut);
 }
-/* past the hero the bar fills with the page colour (fading in over the hero's foot) */
-.chrome::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--bg-now); opacity: 0; transition: opacity .9s ease; }
-.past-hero .chrome::after { opacity: 1; }
-/* on gold a hard bar foot over gold type reads as sliced letters, so the gold section's text, which runs under the docked logo and (up to
-   about 1700px wide) the block, dissolves into the page colour above it instead, with no edge: it is gone before it reaches either. It
-   switches on the flip with no fade of its own: it is the page's own colour on every frame, so there is nothing to fade */
-.chrome::before { content: ""; position: absolute; inset: 0 0 -32px; z-index: -1; pointer-events: none; opacity: 0;
-  background: linear-gradient(var(--bg-now) calc(100% - 40px), transparent); }
-.past-hero.tone-light .chrome::before { opacity: 1; }
-.past-hero.tone-light .chrome::after { background: none; } /* ...with no fill and its hard foot over it; no transition, so it flips with the fade */
+.chrome::before {
+  content: ""; position: absolute; inset: 0 0 -32px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--bg) calc(100% - 40px), transparent);
+  opacity: 0; transition: opacity .5s ease;
+}
+.past-hero .chrome::before { opacity: 1; }
 /* The box is the docked logo; a transform carries it to the foot of the hero (app.js measures --dx, --dy and --k). --s: 1 = big, 0 = docked.
    Where scroll timelines exist the compositor moves it with the scroll itself, so a flick can never draw the page a frame ahead of the
    logo (the credit slid into it); app.js drives --s only for the menu's glide and for browsers without them. It is docked half way
@@ -107,18 +94,20 @@ html.is-opening { overflow: hidden; }
 .mk-merc, .mk-rise { fill: var(--red); }
 .mark :is(.mk-word, .mk-films, .mk-tube) { transition: fill .5s ease; }
 .chrome :focus-visible { outline-offset: 4px; }
+/* one dark capsule, top-right: the brief a solid gold button inside it, Menu beside it */
 .brief {
-  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px;
-  background: var(--gold); color: var(--bg); font: 600 15px var(--sans); text-decoration: none; transition: background-color .3s, color .3s;
+  display: inline-flex; align-items: center; align-self: stretch; padding-inline: 22px; border-radius: 999px;
+  background: var(--gold); color: var(--bg); font: 600 15px var(--sans); letter-spacing: -.01em; text-decoration: none;
+  transition: background-color .3s;
 }
 .brief:hover { background: var(--gold-hi); }
-.brief__arrow { flex: none; transition: transform .4s var(--ease); }
-.brief:hover .brief__arrow { transform: translate(2px, -2px); }
-.chrome__act { position: relative; z-index: 2; display: flex; height: 52px; }
-.chrome .brief { gap: 16px; height: 100%; padding: 0 24px; font-size: 16px; }
+.chrome__act {
+  position: relative; z-index: 2; display: flex; align-items: center; height: 52px; padding: 5px; border-radius: 999px;
+  background: rgba(11, 10, 8, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(212, 174, 92, .16);
+}
 .nav-toggle {
-  position: relative; display: inline-flex; align-items: center; min-width: 120px; padding: 0 52px 0 24px; border: 0; cursor: pointer;
-  background: var(--bg); color: var(--ivory); font: 500 16px var(--sans); transition: color .3s, box-shadow .3s;
+  position: relative; display: inline-flex; align-items: center; align-self: stretch; min-width: 120px; padding: 0 52px 0 24px; border: 0; cursor: pointer;
+  border-radius: 999px; background: none; color: var(--ivory); font: 500 16px var(--sans); transition: color .3s, box-shadow .3s;
 }
 /* two bars that cross into an x while the menu is open */
 .nav-toggle::before, .nav-toggle::after {
@@ -129,10 +118,6 @@ html.is-opening { overflow: hidden; }
 .nav-toggle[aria-expanded="true"]::before { translate: 0 -.5px; rotate: 45deg; }
 .nav-toggle[aria-expanded="true"]::after { translate: 0 -.5px; rotate: -45deg; }
 .nav-toggle:hover { color: var(--gold-hi); }
-/* the gold chapter: the logo goes to one-colour ink (yellow on gold would vanish), the brief turns black and joins the Menu block */
-.tone-light:not(.menu-open) .mark :is(.mk-word, .mk-films, .mk-tube) { fill: #231f20; }
-.tone-light:not(.menu-open) .chrome .brief { background: var(--bg); color: var(--gold); }
-.tone-light:not(.menu-open) .nav-toggle { box-shadow: inset 1px 0 rgba(212, 174, 92, .28); }
 
 /* ---------- the menu: the reel runs on behind a dark scrim; the six sections huge and gold, the Contact section's details in a second
    column behind a hairline. The logo's own thermometer points at the section you're in; pointing at another shows the empty tube ---------- */
@@ -183,6 +168,7 @@ html.is-opening { overflow: hidden; }
 a.field__item { cursor: pointer; }
 a.field__item:hover img { filter: none; }
 .field__item.is-portrait img { filter: grayscale(1) brightness(.85); }
+.field__item:not(:has(img)) { visibility: hidden; } /* the empty placeholder tiles read as stray boxes on the one dark page; hidden, not removed, so the stills keep their places */
 
 main { position: relative; z-index: 1; }
 .eyebrow { margin: 0; font: 400 15px/1.3 var(--sans); color: var(--gold); }
@@ -205,12 +191,8 @@ main { position: relative; z-index: 1; }
 .closing, .screening, .brand { pointer-events: none; }
 .closing a, .closing dl, .screen, .screen__line, .screening .brand__films, .brand > * { pointer-events: auto; }
 
-/* ---------- hero: the title card. The montage edge to edge, graded per client: the picture keeps its own contrast and skin in the
-   upper two thirds, where the faces are, and sinks toward the client's Work colour at the foot, under the logo and the credit (a multiply,
-   so it darkens without a grey veil); a faint wash of that colour runs through the whole frame, and fine moving grain hides the softness
-   of the push-ins on stills. --tint changes on the cut, with the client. ---------- */
-@property --tint { syntax: "<color>"; inherits: true; initial-value: #12264a; }
-.hero { --tint: #12264a; position: relative; height: 100svh; min-height: 320px; overflow: hidden; background: #000; }
+/* ---------- hero montage ---------- */
+.hero { position: relative; height: 100svh; min-height: 320px; overflow: hidden; background: #000; }
 .hero__screen { position: absolute; inset: 0; overflow: hidden; }
 /* the framing follows each cut (frameCut in app.js): heads stay in, and a burned-in client logo never sits under the brief and Menu */
 .hero__video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; filter: contrast(1.06) saturate(.94); }
@@ -222,11 +204,11 @@ main { position: relative; z-index: 1; }
   -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 var(--fade-l)) intersect, linear-gradient(#000 calc(100% - var(--fade-b)), transparent);
 }
 .hero__screen::before, .hero__screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.hero__screen::before { background: var(--tint); mix-blend-mode: color; opacity: .2; }
+.hero__screen::before { background: var(--bg); mix-blend-mode: color; opacity: .2; }
 .hero__screen::after {
   mix-blend-mode: multiply; background-color: #fff;
   background-image:
-    linear-gradient(to top, var(--tint), var(--tint) 9%, color-mix(in srgb, var(--tint), #fff 50%) 30%, transparent 56%),
+    linear-gradient(to top, var(--bg), var(--bg) 9%, color-mix(in srgb, var(--bg), #fff 50%) 30%, transparent 56%),
     linear-gradient(rgba(0, 0, 0, .34), transparent 22%),
     radial-gradient(140% 100% at 50% 42%, transparent 58%, rgba(0, 0, 0, .3));
 }
@@ -271,8 +253,8 @@ main { position: relative; z-index: 1; }
 .hero__film.is-gone, .hero__pause.is-gone { visibility: hidden; }
 
 /* Spotify screening: the films play in place, one rolling into the next */
-.screening { min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 20px; padding: 104px 24px 56px; text-align: center; }
-.screen { position: relative; width: min(1100px, 100%, (100svh - 400px) * 16 / 9); aspect-ratio: 16 / 9; background: var(--raise); box-shadow: 0 0 0 1px var(--hair), 0 30px 80px rgba(0, 0, 0, .6); }
+.screening { display: grid; justify-items: center; align-content: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
+.screen { position: relative; width: min(900px, 100%); aspect-ratio: 16 / 9; background: var(--raise); box-shadow: 0 0 0 1px var(--hair), 0 30px 80px rgba(0, 0, 0, .6); }
 .screen__video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
 .screen__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--yellow)); transform: scaleX(0); transform-origin: left; }
 .screen__sound {
@@ -283,39 +265,39 @@ main { position: relative; z-index: 1; }
 .screen__sound:hover, .screen__sound[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
 .screen__line { margin: 0; max-width: 34em; font: 400 17px/1.45 var(--sans); color: var(--ivory-2); }
 
-/* ---------- directors: a production-house roster; on a mouse the portrait follows the pointer ---------- */
+/* ---------- directors ---------- */
 .people { padding: 18vh 24px 16vh; }
 .people__head { display: grid; justify-items: center; gap: 16px; margin-bottom: 7vh; text-align: center; }
 .people__note { margin: 0; font-size: 13px; color: var(--mute); }
 .roster { list-style: none; width: min(1180px, 100%); margin: 0 auto; padding: 0; }
-.roster__row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: 6px 20px; padding: 22px 0 20px; border-top: 1px solid var(--hair); transition: opacity .3s; }
+.roster__row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: 6px 20px; padding: 22px 0 20px; border-top: 1px solid var(--hair); }
 .roster__row:last-child { border-bottom: 1px solid var(--hair); }
-.roster__name { margin: 0; font: 700 clamp(34px, 5vw, 80px)/1 var(--sans); letter-spacing: -.04em; transition: color .3s; }
+.roster__name { margin: 0; font: 700 clamp(25px, 3.5vw, 54px)/1.05 var(--sans); letter-spacing: -.04em; }
 .roster__credits { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ivory-2); }
 .roster__credits b { color: var(--gold); font-weight: 600; }
-.roster__imdb { font-size: 13px; text-underline-offset: 4px; }
-.roster__imdb:hover { color: var(--gold-hi); }
-.roster__face { grid-row: span 3; align-self: start; width: 64px; height: 64px; object-fit: cover; }
-.roster__face--none { display: grid; place-items: center; background: var(--raise); box-shadow: inset 0 0 0 1px var(--hair); font: 700 20px var(--sans); letter-spacing: -.02em; color: var(--gold); }
+.roster__profile { justify-self: start; color: var(--gold); font-size: 14px; text-underline-offset: 4px; }
+.roster__profile:hover { color: var(--gold-hi); }
+.roster__face, .roster__portrait { grid-row: span 3; align-self: start; width: 64px; height: 64px; background: var(--raise); }
+.roster__face { object-fit: cover; object-position: center 35%; }
+.roster__portrait { position: relative; overflow: hidden; display: grid; place-items: center; color: var(--gold); font: 700 20px var(--sans); }
+.roster__portrait::before { content: attr(data-initials); grid-area: 1 / 1; }
+.roster__portrait .roster__face { position: absolute; inset: 0; width: 100%; height: 100%; } /* out of flow: a tall photo can't stretch the tile */
+.roster__portrait .roster__face[hidden] { display: none; }
 .roster__fever { display: block; margin-bottom: 4px; color: var(--ivory); }
 .roster__fever a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .roster__fever a:hover { color: var(--gold-hi); }
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  .roster__row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 8px 36px; padding: 26px 0 24px; }
-  .roster:hover .roster__row:not(:hover) { opacity: .35; }
-  .roster__row:hover .roster__name { color: var(--gold); }
-  .roster__face {
-    position: fixed; left: 0; top: 0; z-index: 5; width: 250px; height: auto; aspect-ratio: 1; pointer-events: none; opacity: 0;
-    transform: translate(calc(var(--x, -400px) + 32px), calc(var(--y, 0px) - 50%)) rotate(-2.5deg);
-    transition: opacity .25s, transform .45s var(--ease); box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+@media (min-width: 761px) {
+  .roster__row {
+    grid-template-columns: 84px minmax(0, 1.15fr) minmax(0, 1fr) auto;
+    align-items: center; gap: clamp(16px, 2vw, 32px); padding: 22px 0;
   }
-  .roster__row:hover .roster__face { opacity: 1; }
-  .roster__face--none { font-size: 72px; } /* initials card until a portrait arrives */
+  .roster__face, .roster__portrait { grid-row: auto; width: 84px; height: 84px; align-self: center; }
 }
 
 /* ---------- roll + statements ---------- */
 .statement-block { min-height: 92svh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 0 24px; text-align: center; }
-.brand { display: grid; justify-items: center; gap: 22px; padding: 14vh 24px; text-align: center; }
+#work { min-height: 0; padding: clamp(84px, 12vw, 148px) 24px clamp(24px, 4vw, 56px); }
+.brand { display: grid; justify-items: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
 .brand__still { display: block; width: min(580px, 86vw); aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); box-shadow: 0 0 0 1px var(--hair); }
 .brand__still img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .brand__still:hover img { transform: scale(1.04); }
@@ -357,9 +339,7 @@ main { position: relative; z-index: 1; }
 .ip-row__ads a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .ip-row__ads a:hover { color: var(--gold-hi); }
 
-/* ---------- about: the one chapter in solid gold, black type (Getty's colour-field statements) ---------- */
-.about { --hair: rgba(11, 10, 8, .22); color: var(--bg); }
-.about .eyebrow, .about .row dt { color: #4a3510; }
+.about { border-block-start: 1px solid var(--hair); }
 
 /* ---------- Getty's hairline "Resources" rows ---------- */
 .rows { width: min(900px, 100%); margin: 0 auto; padding: 6vh 24px 22vh; }
@@ -419,14 +399,15 @@ main { position: relative; z-index: 1; }
     --foot: 108px; /* the credit's strip under the film */
     --big-bottom: calc(100svh - var(--foot) - 4px);
   }
-  .chrome__act { height: 40px; }
-  .chrome .brief { gap: 9px; padding: 0 14px; font-size: 14px; }
+  .chrome__act { height: 44px; }
+  .chrome__act { padding: 4px; }
+  .chrome .brief { padding-inline: 16px; font-size: 14px; }
   .nav-toggle { min-width: 0; padding: 0 40px 0 14px; font-size: 14px; }
   .nav-toggle::before, .nav-toggle::after { right: 14px; width: 15px; }
-  .hero { background: var(--tint); transition: --tint .9s ease; }
+  .hero { background: var(--bg); }
   .hero__screen { top: var(--bar); bottom: var(--foot); }
   /* the film's foot sinks into the flat colour of the credit strip, so the logo stands on one ground, not on a seam */
-  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--foot); height: 14%; pointer-events: none; background: linear-gradient(transparent, var(--tint)); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--foot); height: 14%; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .hero__film, .hero__pause { top: calc(100svh - var(--foot) + 16px); bottom: auto; font-size: 14px; }
   .hero__film { right: 64px; grid-template-columns: minmax(0, 1fr); white-space: normal; }
   .hero__film > .hero__by { grid-column: auto; }
@@ -441,7 +422,7 @@ main { position: relative; z-index: 1; }
   .nav__foot { grid-column: 1; grid-row: auto; margin: 22px 0 0; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--hair); justify-self: stretch; font-size: 14px; }
   .nav__mail { margin: 6px 0 16px; font-size: 24px; }
   .field { display: none; } /* the films run edge to edge, so the side cutouts could only peek in as slivers at the screen edges */
-  .brand { padding: 7vh 18px; gap: 16px; }   /* 14vh a side left a third of a phone screen between brands */
+  .brand, .screening { padding: 30px 18px; gap: 16px; }
   /* the lit row of the list names the client, so the big name is left to screen readers; the list fills the rest of the screen */
   .ip-row { grid-template-columns: 1fr; }
   .row, .rows--small .row { grid-template-columns: 1fr; }

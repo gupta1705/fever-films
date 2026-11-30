@@ -74,7 +74,7 @@ const handoffHits = (p) => p.evaluate(async () => {
   assert.deepEqual(await page.$$eval('main > [id]', (els) => els.map((e) => e.id)), ['top', 'work', 'spotify', 'directors', 'bts', 'ip', 'about', 'contact'], 'montage, work, directors, BTS, IP');
   assert.equal(await page.evaluate(() => (document.body.innerText.match(/TVF/g) || []).length), 1, 'TVF is named once');
 
-  // the hero credits the cut on screen (client, film, director), takes that client's Work colour, and the logo's mercury climbs
+  // the hero credits the cut on screen (client, film, director), and the logo's mercury climbs
   // with the reel (no seeking: python's http.server has no range requests)
   assert.deepEqual(await page.evaluate(() => [...new Set(CUTS.map(([, s]) => CLIENT[s.split('-')[0]]))]),
     ['CyberDost', 'Aamir Khan Productions', 'Marzi', 'Spotify', 'CU Online', 'UltraTech', 'Aadhar', 'Wiom'], 'the montage runs through the clients in the agreed order');
@@ -82,13 +82,11 @@ const handoffHits = (p) => p.evaluate(async () => {
     const v = document.querySelector('.hero__video'), t = v.currentTime, i = CUTS.findLastIndex(([at]) => t >= at);
     if (!(i > 2 && t > CUTS[i][0] + 0.3 && (i + 1 === CUTS.length || t < CUTS[i + 1][0]))) return false;
     const slug = CUTS[i][1], name = CLIENT[slug.split('-')[0]], by = DIRECTED_BY[slug.split('-')[0]];
-    const work = [...document.querySelectorAll('main [data-bg]')].find((s) => s.querySelector(':scope > .huge')?.textContent === name);
     return document.querySelector('.hero__film').dataset.film === slug && document.querySelector('.hero__brand').textContent === name
       && document.querySelector('.hero__title').textContent === FILMS[slug].title
       && document.querySelector('.hero__by').textContent === (by ? `Directed by ${by}` : '')
-      && work && document.getElementById('top').style.getPropertyValue('--tint') === work.dataset.bg
       && Math.abs(document.querySelector('.mk-rise').getAttribute('width') - (t / v.duration) * 77.6) < 3;
-  }, null, { timeout: 25000 }).catch(() => assert.fail('hero credits the film on screen, takes its client colour, and the mercury follows the reel'));
+  }, null, { timeout: 25000 }).catch(() => assert.fail('hero credits the film on screen, and the mercury follows the reel'));
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hero__film')).whiteSpace), 'nowrap', 'the credit is one line on desktop');
   assert.ok(await page.evaluate(() => { const b = document.querySelector('.hero__brand'), r = document.createRange(); r.selectNodeContents(b);
     return b.getBoundingClientRect().width - r.getBoundingClientRect().width < 2; }), 'the credit links (and focus-rings) the words, not their empty columns');
@@ -146,7 +144,7 @@ const handoffHits = (p) => p.evaluate(async () => {
   assert.equal(await page.evaluate(() => new Set(CUTS.map(([, s]) => s.split('-')[0])).size), 8, 'every client is in the montage');
   assert.equal(await page.locator('.hint').count(), 0, 'no "Click a film to watch it" pill');
 
-  // work: brands in the agreed order, each on its own colour, with the side cutouts behind every one of them
+  // work: brands in the agreed order, with side cutouts on the shared background
   assert.deepEqual(await page.$$eval('.roll .huge, .screening .huge', (els) => els.map((e) => e.textContent)),
     ['CyberDost', 'Aamir Khan Productions', 'Marzi', 'Spotify', 'CU Online', 'UltraTech', 'Aadhar', 'Wiom'], 'work follows the agreed order');
   for (const name of ['CyberDost', 'Marzi', 'CU Online', 'Wiom']) {
@@ -157,7 +155,7 @@ const handoffHits = (p) => p.evaluate(async () => {
     }, name);
     await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => document.body.classList.contains('field-on')), `${name}: side cutouts show`);
-    assert.notEqual(await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg-now')), '#0b0a08', `${name}: brand colour shows`);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 10, 8)', `${name}: the background stays black`);
   }
   await page.evaluate(() => { const y = document.getElementById('spotify').offsetTop; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await page.waitForTimeout(1500);
@@ -173,14 +171,13 @@ const handoffHits = (p) => p.evaluate(async () => {
   await page.keyboard.press('Escape');
   await page.locator('.lb__media iframe').waitFor({ state: 'detached', timeout: 5000 });
 
-  // directors roster: on a mouse, the hovered director's portrait shows by the pointer
+  // every director has a visible portrait and a work link
   assert.equal(await page.locator('.roster__row').count(), 8, 'all eight directors from the team list');
   assert.equal(await page.locator('.roster__row').nth(6).locator('.roster__name').textContent(), 'Raghav Subbu', 'roster follows the team list');
-  const row = page.locator('.roster__row').nth(2);
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  await page.waitForTimeout(500);
-  assert.equal(await row.locator('.roster__face').evaluate((el) => getComputedStyle(el).opacity), '1', "hovered director's portrait shows");
+  for (const row of await page.locator('.roster__row').all()) {
+    assert.ok(await row.locator(':scope > .roster__face, :scope > .roster__portrait').isVisible(), 'portrait tile is visible without hover');
+    assert.match(await row.locator('.roster__profile').getAttribute('href'), /^https:/, 'director has an external work link');
+  }
 
   // behind the scenes: 21 photos, each strip holding a cloned set so the loop has no seam
   assert.equal(await page.locator('.bts__track li:not([aria-hidden]) img').count(), 21, '21 BTS photos');
@@ -216,40 +213,21 @@ const handoffHits = (p) => p.evaluate(async () => {
   await page.keyboard.press('Escape');
   await page.locator('.lb__media iframe').waitFor({ state: 'detached', timeout: 5000 });
 
-  // the gold About: no gold bar slicing the gold type (the type fades out into the gold, with no edge); the brief and Menu block in black
-  await page.evaluate(() => { const y = document.getElementById('about').offsetTop + innerHeight * 0.25; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
-  await page.waitForTimeout(1300);
-  assert.ok(await page.evaluate(() => { const f = getComputedStyle(document.querySelector('.chrome'), '::before');
-    return document.body.classList.contains('tone-light') && f.opacity === '1' && /rgba\(\d+, \d+, \d+, 0\)\)$/.test(f.backgroundImage)
-      && getComputedStyle(document.querySelector('.chrome'), '::after').backgroundColor === 'rgba(0, 0, 0, 0)' // no fill, so no hard foot
-      && getComputedStyle(document.querySelector('.chrome .brief')).backgroundColor === 'rgb(11, 10, 8)'; }),
-    'gold About: no gold bar edge over the gold type (the bar fades out to clear), the brief and Menu block in black');
-  // a fast jump into the gold About and out again (up to IP, down to Contact): on every frame of the 0.9 s colour change the bar is the
-  // page's own colour, and on gold it is the fade from its first frame, so no band of the old colour and no half-clear bar over the type
-  for (const [to, light] of [['ip', false], ['about', true], ['contact', false], ['about', true]]) {
-    const { bad, shades } = await page.evaluate(([to, light]) => new Promise((done) => {
-      const about = document.getElementById('about'), top = about.getBoundingClientRect().top + scrollY;
-      const y = { ip: top - innerHeight * 0.75, contact: top + about.offsetHeight - innerHeight * 0.25,
-        about: document.getElementById('about-title').getBoundingClientRect().top + scrollY - 40 }[to]; // about: the headline under the bar
+  // Fast jumps across sections keep one page colour underneath the docked header.
+  for (const to of ['ip', 'about', 'contact', 'about']) {
+    const colours = await page.evaluate(async (to) => {
+      const y = document.getElementById(to).offsetTop + innerHeight * 0.25;
       lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
-      const c = document.querySelector('.chrome'), bad = [], seen = new Set(), t0 = performance.now();
-      (function check() {
-        if (document.body.classList.contains('tone-light') === light) {
-          const page = getComputedStyle(document.body).backgroundColor, fill = getComputedStyle(c, '::after'), fade = getComputedStyle(c, '::before');
-          const fadeTop = (/^linear-gradient\((rgba?\([^)]*\))/.exec(fade.backgroundImage) || [])[1];
-          seen.add(page);
-          if (light ? fill.backgroundColor !== 'rgba(0, 0, 0, 0)' : fill.opacity !== '1' || fill.backgroundColor !== page) bad.push(`bar ${fill.backgroundColor} at ${fill.opacity} on ${page}`);
-          if (light ? fade.opacity !== '1' || fadeTop !== page : fade.opacity !== '0') bad.push(`fade ${fadeTop} at ${fade.opacity} on ${page}`);
-        }
-        if (performance.now() - t0 < 1100) requestAnimationFrame(check); else done({ bad: bad.slice(0, 3), shades: seen.size });
-      })();
-    }), [to, light]);
-    assert.deepEqual(bad, [], `jump to ${to}: the bar is the page's own colour on every frame of the change`);
-    assert.ok(shades > 3, `jump to ${to}: the check bites (it saw the colour change, ${shades} shades)`);
+      const colours = new Set();
+      for (let frame = 0; frame < 12; frame++) {
+        await new Promise(requestAnimationFrame);
+        colours.add(getComputedStyle(document.body).backgroundColor);
+      }
+      return [...colours];
+    }, to);
+    assert.deepEqual(colours, ['rgb(11, 10, 8)'], `jump to ${to}: one background throughout`);
   }
-  // ...and at the client's screen and every laptop width, the headline scrolled up through the chrome in 6px steps is never cut by the
-  // block or the docked logo: where it reaches them it has already dissolved into the solid gold at the top of the fade. On laptops it
-  // does pass under the block's columns, which is what clipped it mid-letter ("bran" + block) before the fade covered these widths
+  // Check that the headline fades through the header at laptop and desktop widths.
   for (const [width, height] of [[1880, 890], [1536, 864], [1440, 900], [1366, 768], [1280, 720]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => { const r = document.getElementById('about-title').getBoundingClientRect(), y = r.top + scrollY - innerHeight * 0.4; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
@@ -266,14 +244,14 @@ const handoffHits = (p) => p.evaluate(async () => {
           const rg = document.createRange(); rg.selectNodeContents(h);
           const lines = [...rg.getClientRects()], hits = (b, from) => lines.some((l) => l.right > b.left && l.left < b.right && Math.max(l.top, from) < b.bottom && l.bottom > b.top);
           const act = document.querySelector('.chrome__act').getBoundingClientRect(), mark = document.querySelector('.mark__on-dark').getBoundingClientRect();
-          done({ cut: hits(act, solid) || hits(mark, solid), under: hits(act, -Infinity) });
+          done({ cut: hits(act, solid) || hits(mark, solid), under: hits(c.getBoundingClientRect(), -Infinity) });
         });
       }), top);
       if (r.cut) cut.push(top);
       under += r.under;
     }
-    assert.deepEqual(cut, [], `${width}x${height}: the gold About headline is never cut by the block or the logo (headline top at ${cut.join(', ')})`);
-    if (width < 1700) assert.ok(under > 0, `${width}x${height}: the check bites (the headline passes under the block's columns)`);
+    assert.deepEqual(cut, [], `${width}x${height}: the About headline is never cut by the block or the logo (headline top at ${cut.join(', ')})`);
+    assert.ok(under > 0, `${width}x${height}: the headline passes behind the header during the check`);
   }
   for (const [width, height] of [[1880, 890], [1366, 768]]) {
     await page.setViewportSize({ width, height });
@@ -361,9 +339,8 @@ const handoffHits = (p) => p.evaluate(async () => {
   await phone.evaluate(() => (lenis ? lenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0)));
   await phone.waitForTimeout(300);
   assert.match(await phone.evaluate(() => document.querySelector('.hero__video').currentSrc), /montage\.mp4$/, 'phone plays the 720p cut, at its own sharpness');
-  assert.ok(await phone.evaluate(() => { const name = document.querySelector('.hero__brand').textContent;
-    const work = [...document.querySelectorAll('main [data-bg]')].find((s) => s.querySelector(':scope > .huge')?.textContent === name);
-    return document.getElementById('top').dataset.bg === work.dataset.bg; }), "phone: the field under the film is the client's Work colour");
+  assert.equal(await phone.locator('.hero').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(11, 10, 8)', 'phone: the field around the film uses the site background');
   await phone.evaluate(() => (lenis ? lenis.scrollTo(innerHeight * 0.4, { immediate: true }) : scrollTo(0, innerHeight * 0.4)));
   await phone.waitForTimeout(400);
   assert.ok(await phone.evaluate(() => document.querySelector('.hero__film').getBoundingClientRect().top
@@ -381,10 +358,11 @@ const handoffHits = (p) => p.evaluate(async () => {
   assert.ok(!(await phone.locator('#nav a[href="#about"]').isVisible()), 'phone menu closes after a jump');
   await phone.evaluate(() => { const y = document.getElementById('about').offsetTop + innerHeight * 0.4; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await phone.waitForTimeout(1500);
-  assert.ok(await phone.evaluate(() => { const c = document.querySelector('.chrome'), f = getComputedStyle(c, '::before');
-    return document.body.classList.contains('tone-light') && f.opacity === '1' && /rgba\(\d+, \d+, \d+, 0\)\)$/.test(f.backgroundImage)
-      && getComputedStyle(c, '::after').backgroundColor === 'rgba(0, 0, 0, 0)'; }),
-    'phone gold About: the type fades out under the docked logo, with no gold bar edge');
+  assert.ok(await phone.evaluate(() => {
+    const fade = getComputedStyle(document.querySelector('.chrome'), '::before');
+    return fade.opacity === '1' && fade.backgroundImage.includes('rgb(11, 10, 8)')
+      && getComputedStyle(document.body).backgroundColor === 'rgb(11, 10, 8)';
+  }), 'phone: About uses the same black background as the docked header');
 
   assert.deepEqual(errors, [], 'console errors');
   await browser.close();

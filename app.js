@@ -125,11 +125,11 @@ if (!reduce) $$('.bts__track').forEach((track) => {
   track.style.setProperty('--dur', `${photos.length * 7}s`);
 });
 
-// ---------- directors roster: on a mouse, the hovered director's portrait follows the pointer ----------
-const roster = $('.roster');
-roster.addEventListener('pointermove', (e) => {
-  roster.style.setProperty('--x', `${e.clientX}px`);
-  roster.style.setProperty('--y', `${e.clientY}px`);
+// Failed remote portraits reveal the initials already in the director's tile.
+$$('.roster__portrait img').forEach((photo) => {
+  const showInitials = () => { photo.hidden = true; };
+  photo.addEventListener('error', showInitials, { once: true });
+  if (photo.complete && !photo.naturalWidth) showInitials();
 });
 
 // ---------- Spotify screening: plays while on screen, muted until asked; each film rolls into the next ----------
@@ -172,7 +172,7 @@ const fadeCredit = () => { // the scroll y at which each part of the credit star
 };
 const measure = () => {
   heroH = heroSection.offsetHeight; barH = chrome.offsetHeight; boxW = heroScreen.clientWidth; boxH = Math.max(1, heroScreen.clientHeight);
-  band = heroScreen.offsetTop >= barH; // the phone's layout: the film starts below the chrome, on the client's colour
+  band = heroScreen.offsetTop >= barH; // the phone's layout: the film starts below the chrome
   pageH = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   // the docked logo's box, and the transform that carries it to the foot of the hero (style.css); travel: how far its foot goes
   const cs = getComputedStyle(document.documentElement), px = (p) => parseFloat(cs.getPropertyValue(p));
@@ -187,25 +187,18 @@ const measure = () => {
   fadeCredit();
 };
 
-// ---------- mood: whatever sits at mid-screen sets the background, the field, the logo tone and the active link ----------
-const moodEls = $$('main [data-bg], main [data-field]'); // main only: the viewer's [data-field] slots aren't sections
-let lastBg = '', lastNav;
-function mood(vh) {
-  let bg = '#0b0a08', on = false, light = false, nav = null;
-  for (const el of moodEls) {
+// ---------- active section and drifting stills ----------
+const scrollSections = $$('main [data-nav], main [data-field]');
+let lastNav;
+function updateScrollSection(vh) {
+  let on = false, nav = null;
+  for (const el of scrollSections) {
     const r = el.getBoundingClientRect();
     if (r.top > vh / 2 || r.bottom < vh / 2) continue;
     on = el.hasAttribute('data-field');
-    bg = el.dataset.bg || '#0b0a08';
-    light = el.dataset.tone === 'light';
     nav = el.closest('[data-nav]')?.dataset.nav || null;
   }
-  if (bg !== lastBg) {
-    lastBg = bg;
-    document.documentElement.style.setProperty('--bg-now', bg); // style.css eases the page and the bar to it together
-  }
   document.body.classList.toggle('field-on', on);
-  document.body.classList.toggle('tone-light', light);
   if (nav !== lastNav) {
     lastNav = nav;
     navOn = navLinks.find((a) => a.hash === `#${nav}`) || null;
@@ -278,7 +271,7 @@ function dock(y, vh) {
 function frame(t) {
   lenis?.raf(t);
   const y = scrollY, vh = innerHeight;
-  const fieldOn = mood(vh);
+  const fieldOn = updateScrollSection(vh);
   dock(y, vh);
   if (!frameClock) heroTick(hero.currentTime);
   if (fieldOn) {
@@ -319,8 +312,6 @@ const LOGO = { 5: SPOTIFY, 6: SPOTIFY, 7: SPOTIFY, 8: SPOTIFY, 9: CU, 10: CU };
 const brandOf = (slug) => slug.split('-')[0];
 const CLIENT = { cyberdost: 'CyberDost', sitaare: 'Aamir Khan Productions', marzi: 'Marzi', spotify: 'Spotify', cu: 'CU Online',
   ultratech: 'UltraTech', aadhar: 'Aadhar', wiom: 'Wiom' }; // the names Work uses
-const WORK = { cyberdost: 'cyberdost', sitaare: 'aamir-khan', marzi: 'marzi', spotify: 'spotify', cu: 'cu-online',
-  ultratech: 'ultratech', aadhar: 'aadhar', wiom: 'wiom' }; // each client's Work screen, whose colour grades the hero
 let heroHeld = reduce; // reduced motion: the montage waits for Play
 const heroPlay = () => { if (!heroHeld && !opening.isConnected) hero.play().catch(() => {}); };
 function holdHero(held) {
@@ -341,13 +332,11 @@ function showCut(i) { // swaps on the cut itself: no fades, nothing moves
   const slug = CUTS[i][1], f = FILMS[slug];
   Object.assign(heroFilm, { href: f.href, target: f.embed ? '' : '_blank' }); // Marzi opens on Instagram
   heroFilm.dataset.film = slug;
-  const brand = brandOf(slug), by = DIRECTED_BY[brand], bg = $(`#${WORK[brand]}`).dataset.bg;
+  const brand = brandOf(slug), by = DIRECTED_BY[brand];
   $('.hero__brand').textContent = CLIENT[brand];
   $('.hero__title').textContent = f.title;
   $('.hero__by').textContent = by ? `Directed by ${by}` : ''; // CU Online's director isn't on the team's list yet
   fadeCredit(); // its top moves with its number of lines
-  heroSection.style.setProperty('--tint', bg); // the grade, in the client's Work colour, changing on the cut...
-  heroSection.dataset.bg = band ? bg : '#0b0a08'; // ...and on a phone the page colour around the film (mood() eases it in)
   heroFill.style.backgroundImage = `url(img/work/${slug}.webp)`; // already loaded by the drifting field
   frameCut(i);
 }

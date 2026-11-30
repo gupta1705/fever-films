@@ -80,7 +80,7 @@
     </nav>
     <!-- one block, top-right, always on screen: the brief in gold (by request), Menu in black, so both read over any picture or colour -->
     <div class="chrome__act">
-      <a class="brief" href="mailto:hello@feverfilms.co?subject=Brief%20for%20Fever%20Films">Email a brief <svg class="brief__arrow" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
+      <a class="brief" href="mailto:hello@feverfilms.co?subject=Brief%20for%20Fever%20Films">Email a brief</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     </div>
   </header>
@@ -88,11 +88,11 @@
   <div class="field" aria-hidden="true"></div>
 
   <main id="main">
-    <!-- 1. The title card: our films cut like an edit, edge to edge, graded per client toward that client's Work colour, with fine grain.
+    <!-- 1. The title card: our films cut like an edit, edge to edge, with fine grain.
          The logo (the header's .mark) sits big at the foot of the picture like a film's title, its mercury climbing as the reel plays,
          and docks top-left as you scroll. One credit line names the client, the film and its director, and opens the film.
          Phone: the same title card at phone size, the film as a tall crop framed per cut, the logo on its foot, the credit under it. -->
-    <section class="hero" id="top" data-bg="#12264a" aria-labelledby="hero-title">
+    <section class="hero" id="top" aria-labelledby="hero-title">
       <h1 class="visually-hidden" id="hero-title">Fever Films</h1>
       <div class="hero__screen" aria-hidden="true">
         <span class="hero__fill"></span>
@@ -107,14 +107,14 @@
     </section>
 
     <!-- 2. Our work, in the agreed order: CyberDost (Amitabh Bachchan), Aamir Khan, Marzi (Suniel Shetty), Spotify, CU, then the rest.
-         Each brand brings its own background colour; the drifting side cutouts run behind every one of them. -->
-    <div class="statement-block" id="work" data-nav="work" data-bg="#0b0a08" data-field>
+         The drifting side cutouts run behind the featured work. -->
+    <div class="statement-block" id="work" data-nav="work" data-field>
       <h2 class="headline" id="work-title">Our work</h2>
       <p class="eyebrow">18 films for brands, studios and the Government of India</p>
     </div>
 
     <section class="roll" data-nav="work" aria-labelledby="work-title">
-      <article class="brand" id="cyberdost" data-field data-bg="#12264a">
+      <article class="brand" id="cyberdost" data-field>
         <h3 class="huge">CyberDost</h3>
         <a class="film brand__still" data-film="cyberdost-phulera" href="https://www.youtube.com/watch?v=r0bzNean0go" aria-label="Watch Phulera Mein Cyber Crime ft. Amitabh Bachchan"><img src="img/work/cyberdost-phulera.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">I4C, Ministry of Home Affairs, with Amitabh Bachchan and the cast of Panchayat. Directed by Deepak Mishra</p>
@@ -126,7 +126,7 @@
         </ul>
       </article>
 
-      <article class="brand" id="aamir-khan" data-field data-bg="#3d2711">
+      <article class="brand" id="aamir-khan" data-field>
         <h3 class="huge">Aamir Khan Productions</h3>
         <a class="film brand__still" data-film="sitaare-zameen-par" href="https://www.youtube.com/watch?v=GBaRZN8YpH8" aria-label="Watch Sitaare Zameen Par on YouTube"><img src="img/work/sitaare-zameen-par.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">Sitaare Zameen Par, on YouTube. Directed by Vaibhav Bundhoo</p>
@@ -135,7 +135,7 @@
         </ul>
       </article>
 
-      <article class="brand" id="marzi" data-field data-bg="#2c1a4a">
+      <article class="brand" id="marzi" data-field>
         <h3 class="huge">Marzi</h3>
         <a class="brand__still" href="https://www.instagram.com/reel/Debz-18x0q4/" target="_blank" rel="noopener" aria-label="Watch Find your kind on Instagram"><img src="img/work/marzi-find-your-kind.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">Marzi Meetups, with Suniel Shetty. Directed by Anand Iyer</p>
@@ -146,7 +146,7 @@
     </section>
 
     <!-- Spotify: the three films play right here, muted until you ask for sound; each one rolls into the next -->
-    <section class="screening" id="spotify" data-nav="work" data-bg="#0f3b24" data-field aria-labelledby="spotify-title">
+    <section class="screening" id="spotify" data-nav="work" data-field aria-labelledby="spotify-title">
       <h3 class="huge" id="spotify-title">Spotify</h3>
       <div class="screen">
         <video class="screen__video" muted playsinline preload="metadata" poster="img/spotify-laddoo-1280.webp" src="video/spotify-laddoo.mp4" aria-label="Laddoo banana fun banao, Spotify x Gullak"></video>
@@ -162,7 +162,7 @@
     </section>
 
     <section class="roll" data-nav="work" aria-label="More work">
-      <article class="brand" id="cu-online" data-field data-bg="#43111f">
+      <article class="brand" id="cu-online" data-field>
         <h3 class="huge">CU Online</h3>
         <a class="film brand__still" data-film="cu-online-banrakas" href="https://www.youtube.com/watch?v=zCt4tXB0suY" aria-label="Watch Banrakas Ka Heist"><img src="img/work/cu-online-banrakas.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">Chandigarh University Online, with Panchayat's Vikas and Bhushan</p>
@@ -171,7 +171,7 @@
         </ul>
       </article>
 
-      <article class="brand" id="ultratech" data-field data-bg="#373010">
+      <article class="brand" id="ultratech" data-field>
         <h3 class="huge">UltraTech</h3>
         <a class="film brand__still" data-film="ultratech-ek-ghar" href="https://www.youtube.com/watch?v=gmoEBbsfT30" aria-label="Watch Ek Ghar Banaunga"><img src="img/work/ultratech-ek-ghar.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">UltraTech Cement. Directed by Akshat Vijaywargya</p>
@@ -180,7 +180,7 @@
         </ul>
       </article>
 
-      <article class="brand" id="aadhar" data-field data-bg="#481a14">
+      <article class="brand" id="aadhar" data-field>
         <h3 class="huge">Aadhar</h3>
         <a class="film brand__still" data-film="aadhar-daga-seth" href="https://www.youtube.com/watch?v=cd1QVHG54hs" aria-label="Watch Daga Seth"><img src="img/work/aadhar-daga-seth.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">Aadhar Housing Finance, Ghar Le Lo. Directed by Deepesh Saumitra Jagdish</p>
@@ -190,7 +190,7 @@
         </ul>
       </article>
 
-      <article class="brand" id="wiom" data-field data-bg="#43123b">
+      <article class="brand" id="wiom" data-field>
         <h3 class="huge">Wiom</h3>
         <a class="film brand__still" data-film="wiom-two-kids" href="https://drive.google.com/file/d/13i2K9l_GGiNd0cqgOdKI8uhV56eY3rS-/view" aria-label="Watch Two Kids"><img src="img/work/wiom-two-kids.webp" alt="" width="960" height="540" loading="lazy"></a>
         <p class="brand__cap">Recharge Waala Ghar Ka Net: stories of struggle and aspiration. Directed by Parth Manocha</p>
@@ -204,8 +204,8 @@
       </article>
     </section>
 
-    <!-- Directors as a production-house roster; on a mouse, the hovered director's portrait follows the pointer -->
-    <section class="people" id="directors" data-nav="directors" data-bg="#221c13" aria-labelledby="directors-title">
+    <!-- Directors and their selected work -->
+    <section class="people" id="directors" data-nav="directors" aria-labelledby="directors-title">
       <div class="people__head">
         <h2 class="headline" id="directors-title">Our directors</h2>
         <p class="eyebrow">What they directed for Fever, and their shows (gold numbers are IMDb ratings)</p>
@@ -215,52 +215,55 @@
           <img class="roster__face" src="img/directors/deepak-mishra.webp" alt="" width="309" height="309" loading="lazy">
           <h3 class="roster__name">Deepak Mishra</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="cyberdost-phulera" href="https://www.youtube.com/watch?v=r0bzNean0go">CyberDost for I4C</a></span> Panchayat <b>9.0</b> · Permanent Roommates <b>8.6</b> · The Vvaan: Force of the Forrest</p>
-          <a class="roster__imdb" href="https://www.imdb.com/name/nm6905588/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Deepak Mishra</span></a>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm6905588/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Deepak Mishra</span></a>
         </li>
         <li class="roster__row">
           <img class="roster__face" src="img/directors/vaibhav-bundhoo.webp" alt="" width="373" height="373" loading="lazy">
           <h3 class="roster__name">Vaibhav Bundhoo</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="sitaare-zameen-par" href="https://www.youtube.com/watch?v=GBaRZN8YpH8">Sitaare Zameen Par for Aamir Khan Productions</a></span> Pitchers <b>9.0</b> · Very Parivarik <b>8.6</b> · The Glitch <b>7.5</b></p>
-          <a class="roster__imdb" href="https://www.imdb.com/name/nm6905589/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Vaibhav Bundhoo</span></a>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm6905589/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Vaibhav Bundhoo</span></a>
         </li>
         <li class="roster__row">
           <img class="roster__face" src="img/directors/deepesh-saumitra-jagdish.webp" alt="" width="335" height="335" loading="lazy">
           <h3 class="roster__name">Deepesh Saumitra Jagdish</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="aadhar-ghar-le-lo" href="https://www.youtube.com/watch?v=5IEB6-KknoI">Ghar Le Lo for Aadhar Housing Finance</a></span> Aspirants <b>9.1</b> · TSP's Rabish Ki Report <b>8.8</b></p>
-          <a class="roster__imdb" href="https://www.imdb.com/name/nm5523511/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Deepesh Saumitra Jagdish</span></a>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm5523511/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Deepesh Saumitra Jagdish</span></a>
         </li>
         <li class="roster__row">
-          <span class="roster__face roster__face--none" aria-hidden="true">PM</span>
+          <span class="roster__portrait" data-initials="PM" aria-hidden="true"><img class="roster__face" src="https://ugc.production.linktr.ee/096cc0e8-7403-4ad3-8815-7f31deee010d_WhatsApp-Image-2025-07-29-at-00.52.15-74d3b6ab.jpeg?io=true&amp;size=avatar-v3_0" alt="" width="400" height="400" loading="lazy" referrerpolicy="no-referrer"></span>
           <h3 class="roster__name">Parth Manocha</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="wiom-recharge" href="https://www.youtube.com/watch?v=J-zpxYp87gU">Recharge Waala Ghar Ka Net for Wiom</a></span></p>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm16534472/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Parth Manocha</span></a>
         </li>
         <li class="roster__row">
           <img class="roster__face" src="img/directors/akshat-vijaywargya.webp" alt="" width="480" height="480" loading="lazy">
           <h3 class="roster__name">Akshat Vijaywargya</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="ultratech-ek-ghar" href="https://www.youtube.com/watch?v=gmoEBbsfT30">Ek Ghar Banaunga for UltraTech</a> · upGrad</span> Panchayat <b>9.0</b> · TSP's Rabish Ki Report <b>8.8</b> · The Adventures of Lleo <b>7.8</b></p>
-          <a class="roster__imdb" href="https://www.imdb.com/name/nm12363983/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Akshat Vijaywargya</span></a>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm12363983/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Akshat Vijaywargya</span></a>
         </li>
         <li class="roster__row">
-          <span class="roster__face roster__face--none" aria-hidden="true">AI</span>
+          <span class="roster__portrait" data-initials="AI" aria-hidden="true"><img class="roster__face" style="transform: scale(1.7); transform-origin: 42% 24%" src="https://m.media-amazon.com/images/M/MV5BNGYzZTEwZTgtMjY4ZC00M2U3LTg4NzAtMTVlZWM1ZGIzNjdkXkEyXkFqcGc%40._V1_.jpg" alt="" width="400" height="400" loading="lazy" referrerpolicy="no-referrer"></span>
           <h3 class="roster__name">Anand Iyer</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="marzi-find-your-kind" href="https://www.instagram.com/reel/Debz-18x0q4/" target="_blank" rel="noopener">Find your kind for Marzi</a></span></p>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm12315201/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Anand Iyer</span></a>
         </li>
         <li class="roster__row">
-          <span class="roster__face roster__face--none" aria-hidden="true">RS</span>
+          <span class="roster__portrait" data-initials="RS" aria-hidden="true"><img class="roster__face" src="https://indiantelevision.com/wp-content/uploads/2025/12/rhgv.jpg" alt="" width="400" height="400" loading="lazy" referrerpolicy="no-referrer"></span>
           <h3 class="roster__name">Raghav Subbu</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: <a data-film="spotify-laddoo" href="https://www.youtube.com/watch?v=Ll9335RK9R0">Spotify x Gullak, Diwali 2026</a></span> Kota Factory · Hostel Daze · F.A.T.H.E.R.S.</p>
-          <a class="roster__imdb" href="https://www.imdb.com/name/nm7402819/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Raghav Subbu</span></a>
+          <a class="roster__profile" href="https://www.imdb.com/name/nm7402819/" target="_blank" rel="noopener">IMDb<span class="visually-hidden">: Raghav Subbu</span></a>
         </li>
         <li class="roster__row">
-          <span class="roster__face roster__face--none" aria-hidden="true">DT</span>
+          <span class="roster__portrait" data-initials="DT" aria-hidden="true"><img class="roster__face" src="https://cdn.prod.website-files.com/64e2fb50b151c4a45ccb3887/64e48993ffd75c72a7a69691_deeksha%20tripathi.png" alt="" width="400" height="400" loading="lazy" referrerpolicy="no-referrer"></span>
           <h3 class="roster__name">Deeksha Tripathi</h3>
           <p class="roster__credits"><span class="roster__fever">For Fever: Kalamandir, in production</span></p>
+          <a class="roster__profile" href="https://www.deecut.com/direction" target="_blank" rel="noopener">Portfolio<span class="visually-hidden">: Deeksha Tripathi</span></a>
         </li>
       </ul>
     </section>
 
     <!-- Behind the scenes: frames off the camera cards, rolling past like film through a gate; hover holds a strip -->
-    <section class="bts" id="bts" data-nav="bts" data-bg="#0f0e0c" aria-labelledby="bts-title">
+    <section class="bts" id="bts" data-nav="bts" aria-labelledby="bts-title">
       <div class="people__head">
         <h2 class="headline" id="bts-title">Behind the scenes</h2>
         <p class="eyebrow">Frames from our sets, straight off the camera cards</p>
@@ -303,8 +306,8 @@
       </div>
     </section>
 
-    <!-- 4. IP: the shows brands can step into, on the logo's fever red -->
-    <section class="ip" id="ip" data-nav="ip" data-bg="#3b0f10" aria-labelledby="ip-title">
+    <!-- 4. IP: the shows brands can step into -->
+    <section class="ip" id="ip" data-nav="ip" aria-labelledby="ip-title">
       <div class="statement-block">
         <h2 class="headline" id="ip-title">Fever Films has an exclusive partnership with TVF and their IPs.</h2>
         <p class="statement">CyberDost went to Phulera. Spotify spent Diwali with the Mishras from Gullak.</p>
@@ -351,8 +354,8 @@
       </ul>
     </section>
 
-    <!-- Statements on a colour field, then Getty's hairline "Resources" rows -->
-    <section class="about" id="about" data-nav="about" data-bg="#d4ae5c" data-tone="light" aria-labelledby="about-title">
+    <!-- About Fever Films -->
+    <section class="about" id="about" data-nav="about" aria-labelledby="about-title">
       <div class="statement-block">
         <h2 class="headline" id="about-title">Fever Films makes ads, brand films and public campaigns.</h2>
         <p class="statement">Directed by the people behind Panchayat, Pitchers and Aspirants.</p>
