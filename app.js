@@ -132,31 +132,31 @@ $$('.roster__portrait img').forEach((photo) => {
   if (photo.complete && !photo.naturalWidth) showInitials();
 });
 
-// ---------- Spotify screening: plays while on screen, muted until asked; each film rolls into the next ----------
-const video = $('.screen__video');
-if (video) {
-  const reel = ['laddoo', 'lights', 'rangoli'], sound = $('.screen__sound'), bar = $('.screen__progress');
-  let n = 0;
-  video.addEventListener('ended', () => {
-    n = (n + 1) % reel.length;
-    Object.assign(video, { src: `video/spotify-${reel[n]}.mp4`, poster: `img/spotify-${reel[n]}-1280.webp` });
-    video.setAttribute('aria-label', `${FILMS[`spotify-${reel[n]}`].title}, Spotify x Gullak`);
-    video.play().catch(() => {});
-  });
-  video.addEventListener('timeupdate', () => { bar.style.transform = `scaleX(${video.currentTime / video.duration || 0})`; });
-  video.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
-  sound.addEventListener('click', () => {
-    video.muted = !video.muted;
-    sound.setAttribute('aria-pressed', String(!video.muted));
-    sound.textContent = video.muted ? 'Sound on' : 'Sound off';
-    video.play().catch(() => {});
-  });
-  // reduced-motion visitors start it themselves by clicking the film or the sound button
-  new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) video.pause();
-    else if (!reduce) video.play().catch(() => {});
-  }, { threshold: 0.4 }).observe(video);
-}
+
+// ---------- Work: each brand's films slide. The one nearest the middle is current (lit and counted); the arrows move one film ----------
+$$('.slider').forEach((slider) => {
+  const track = $('.slider__track', slider), slides = [...track.children], count = $('.slider__count', slider);
+  const prev = $('.slider__prev', slider), next = $('.slider__next', slider);
+  let cur = -1;
+  const centre = (s) => s.offsetLeft + s.offsetWidth / 2;
+  const settle = () => {
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    const i = slides.reduce((best, s, k) => (Math.abs(centre(s) - mid) < Math.abs(centre(slides[best]) - mid) ? k : best), 0);
+    if (i === cur) return;
+    cur = i;
+    slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
+    if (!count) return;
+    count.textContent = `${i + 1} / ${slides.length}`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  const go = (d) => track.scrollTo({ left: centre(slides[clamp(cur + d, 0, slides.length - 1)]) - track.clientWidth / 2 });
+  prev?.addEventListener('click', () => go(-1));
+  next?.addEventListener('click', () => go(1));
+  track.addEventListener('scroll', settle, { passive: true });
+  addEventListener('resize', settle);
+  settle();
+});
 
 // ---------- menu: the section on screen is marked by the logo's thermometer; the logo docks top-left as the hero scrolls away ----------
 const navLinks = $$('.nav > a'), mark = $('.mark'), chrome = $('.chrome'), heroSection = $('#top'), heroScreen = $('.hero__screen');
@@ -164,7 +164,7 @@ const rise = $('.mk-rise'); // the logo's mercury above its resting level
 let navOn = null;
 let heroH = 1, barH = 0, boxW = 16, boxH = 9, band = false, pageH = 1, lead = 0;
 const timeline = CSS.supports('animation-timeline: scroll()'); // then the compositor docks the logo and fades the credit (style.css)
-const credit = $$('.hero__film, .hero__pause');
+const credit = $$('.hero__pause'); // the only thing left on the picture besides the logo
 let fades = [];
 const fadeCredit = () => { // the scroll y at which each part of the credit starts to dissolve: its top 64px under the bar (style.css)
   fades = credit.map((el) => el.getBoundingClientRect().top + scrollY - barH - 64);
@@ -287,8 +287,8 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 
-// ---------- hero: the montage loops while on screen; the credit names the client and the film on screen and opens it ----------
-const hero = $('.hero__video'), heroFill = $('.hero__fill'), heroFilm = $('.hero__film'), pauseBtn = $('.hero__pause');
+// ---------- hero: the montage loops while on screen, with no words on the picture; Pause holds it ----------
+const hero = $('.hero__video'), heroFill = $('.hero__fill'), pauseBtn = $('.hero__pause');
 const opening = $('.opening');
 // [start second, film] for each 1.2 s cut in video/montage.mp4, same order as scripts/make-montage.sh; each client's cuts sit together
 const CUTS = [
@@ -309,14 +309,10 @@ const FACES = [
 // burned-in logos in the top-right corner, where the brief and Menu sit: [left, top, right, bottom] as shares of the frame
 const SPOTIFY = [0.83, 0.07, 0.955, 0.13], CU = [0.82, 0.1, 0.975, 0.165];
 const LOGO = { 5: SPOTIFY, 6: SPOTIFY, 7: SPOTIFY, 8: SPOTIFY, 9: CU, 10: CU };
-const brandOf = (slug) => slug.split('-')[0];
-const CLIENT = { cyberdost: 'CyberDost', sitaare: 'Aamir Khan Productions', marzi: 'Marzi', spotify: 'Spotify', cu: 'CU Online',
-  ultratech: 'UltraTech', aadhar: 'Aadhar', wiom: 'Wiom' }; // the names Work uses
 let heroHeld = reduce; // reduced motion: the montage waits for Play
 const heroPlay = () => { if (!heroHeld && !opening.isConnected) hero.play().catch(() => {}); };
 function holdHero(held) {
   heroHeld = held;
-  pauseBtn.textContent = held ? 'Play' : 'Pause';
   pauseBtn.setAttribute('aria-label', held ? 'Play the showreel' : 'Pause the showreel');
   held ? hero.pause() : heroPlay();
 }
@@ -330,13 +326,6 @@ function heroTick(t) {
 function showCut(i) { // swaps on the cut itself: no fades, nothing moves
   cutNow = i;
   const slug = CUTS[i][1], f = FILMS[slug];
-  Object.assign(heroFilm, { href: f.href, target: f.embed ? '' : '_blank' }); // Marzi opens on Instagram
-  heroFilm.dataset.film = slug;
-  const brand = brandOf(slug), by = DIRECTED_BY[brand];
-  $('.hero__brand').textContent = CLIENT[brand];
-  $('.hero__title').textContent = f.title;
-  $('.hero__by').textContent = by ? `Directed by ${by}` : ''; // CU Online's director isn't on the team's list yet
-  fadeCredit(); // its top moves with its number of lines
   heroFill.style.backgroundImage = `url(img/work/${slug}.webp)`; // already loaded by the drifting field
   frameCut(i);
 }

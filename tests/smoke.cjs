@@ -31,7 +31,7 @@ const faceCheck = (p, cuts, { sides = false, top = false } = {}) => p.evaluate((
   return bad;
 }, { cuts, sides, top });
 // the hero's hand-off into Work: scrolled through the whole hero and back up in 6px steps, each measured on the frame that paints it, no
-// visible credit line (client, film, director, Pause) touches the logo or enters the bar. Before, the docked logo sat on the credit for
+// visible Pause button (the one thing left on the picture besides the logo) touches the logo or enters the bar. Before, the docked logo sat on the credit for
 // the last 72px of the hero, where the bar has no fill yet, and the credit ran on under the brief
 const handoffHits = (p) => p.evaluate(async () => {
   const to = (y) => (lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y)), frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -40,10 +40,10 @@ const handoffHits = (p) => p.evaluate(async () => {
   for (const y of [...ys, ...[...ys].reverse()]) {
     to(y); await frame();
     const m = document.querySelector('.mark__on-dark').getBoundingClientRect(), bar = document.querySelector('.chrome').offsetHeight;
-    for (const el of document.querySelectorAll('.hero__brand, .hero__title, .hero__by, .hero__pause')) {
-      if (+getComputedStyle(el.closest('.hero__film') || el).opacity <= 0.02) continue;
-      const rg = document.createRange(); rg.selectNodeContents(el);
-      for (const r of rg.getClientRects()) if (r.top < bar || (r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom)) bad.push(`${el.className} at y=${y}`);
+    for (const el of document.querySelectorAll('.hero__pause')) {
+      if (+getComputedStyle(el).opacity <= 0.02 || getComputedStyle(el).visibility === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < bar || (r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom)) bad.push(`${el.className} at y=${y}`);
     }
   }
   to(0);
@@ -65,31 +65,24 @@ const handoffHits = (p) => p.evaluate(async () => {
   assert.ok(await page.locator('.mark__on-dark').isVisible(), 'logo lands on the hero');
   await page.waitForTimeout(800);
   assert.ok(await page.evaluate(() => !document.querySelector('.hero__video').paused), 'montage plays after the opening');
-  assert.equal(await page.locator('.hero__brand').textContent(), 'CyberDost', 'the credit names the first client from the first frame');
+  assert.equal(await page.locator('.hero__film, .hero__brand, .hero__title, .hero__by').count(), 0, 'no words on the reel: no credit line (team, 2 Dec)');
+  assert.equal((await page.locator('.hero__pause').textContent()).trim(), '', 'Pause is an icon, not a word');
 
   const local = await page.$$eval('[src],[href],[poster]', (els) => els
     .flatMap((e) => [e.getAttribute('src'), e.getAttribute('href'), e.getAttribute('poster')])
     .filter((u) => u && !/^(https?:|mailto:|#)/.test(u)));
   for (const u of new Set(local)) assert.equal((await page.request.head(new URL(u, BASE).href)).status(), 200, `${u} missing`);
-  assert.deepEqual(await page.$$eval('main > [id]', (els) => els.map((e) => e.id)), ['top', 'work', 'spotify', 'directors', 'bts', 'ip', 'about', 'contact'], 'montage, work, directors, BTS, IP');
+  assert.deepEqual(await page.$$eval('main > [id]', (els) => els.map((e) => e.id)), ['top', 'work', 'directors', 'bts', 'ip', 'about', 'contact'], 'montage, work, directors, BTS, IP');
   assert.equal(await page.evaluate(() => (document.body.innerText.match(/TVF/g) || []).length), 1, 'TVF is named once');
 
-  // the hero credits the cut on screen (client, film, director), and the logo's mercury climbs
-  // with the reel (no seeking: python's http.server has no range requests)
-  assert.deepEqual(await page.evaluate(() => [...new Set(CUTS.map(([, s]) => CLIENT[s.split('-')[0]]))]),
-    ['CyberDost', 'Aamir Khan Productions', 'Marzi', 'Spotify', 'CU Online', 'UltraTech', 'Aadhar', 'Wiom'], 'the montage runs through the clients in the agreed order');
+  // the logo's mercury climbs with the reel (no seeking: python's http.server has no range requests)
+  assert.deepEqual(await page.evaluate(() => [...new Set(CUTS.map(([, s]) => s.split('-')[0]))]),
+    ['cyberdost', 'sitaare', 'marzi', 'spotify', 'cu', 'ultratech', 'aadhar', 'wiom'], 'the montage runs through every client');
   await page.waitForFunction(() => {
     const v = document.querySelector('.hero__video'), t = v.currentTime, i = CUTS.findLastIndex(([at]) => t >= at);
     if (!(i > 2 && t > CUTS[i][0] + 0.3 && (i + 1 === CUTS.length || t < CUTS[i + 1][0]))) return false;
-    const slug = CUTS[i][1], name = CLIENT[slug.split('-')[0]], by = DIRECTED_BY[slug.split('-')[0]];
-    return document.querySelector('.hero__film').dataset.film === slug && document.querySelector('.hero__brand').textContent === name
-      && document.querySelector('.hero__title').textContent === FILMS[slug].title
-      && document.querySelector('.hero__by').textContent === (by ? `Directed by ${by}` : '')
-      && Math.abs(document.querySelector('.mk-rise').getAttribute('width') - (t / v.duration) * 77.6) < 3;
-  }, null, { timeout: 25000 }).catch(() => assert.fail('hero credits the film on screen, and the mercury follows the reel'));
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hero__film')).whiteSpace), 'nowrap', 'the credit is one line on desktop');
-  assert.ok(await page.evaluate(() => { const b = document.querySelector('.hero__brand'), r = document.createRange(); r.selectNodeContents(b);
-    return b.getBoundingClientRect().width - r.getBoundingClientRect().width < 2; }), 'the credit links (and focus-rings) the words, not their empty columns');
+    return Math.abs(document.querySelector('.mk-rise').getAttribute('width') - (t / v.duration) * 77.6) < 3;
+  }, null, { timeout: 25000 }).catch(() => assert.fail('the mercury follows the reel'));
 
   // no burned-in client logo (Spotify, CU Online: top-right) under the brief and Menu, or cut in half by the frame, on any cut,
   // at the smoke size, the client's own viewport and a laptop
@@ -130,23 +123,22 @@ const handoffHits = (p) => p.evaluate(async () => {
       const ok = !v.style.transform && parseFloat(getComputedStyle(v).objectPosition.split(' ')[1]) === 0; frameCut(cutNow); return ok; })), `${width}x${height}: no push-in on the CU cuts`);
     assert.deepEqual(await logosClear(0), [], `${width}x${height}: the block never sits on a client logo`);
   }
-  // a short screen (a landscape phone): the title stays in the lower half, under the faces, and the credit stays on screen below it
+  // a short screen (a landscape phone): the title stays in the lower half, under the faces, and on screen
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(300);
-  assert.ok(await page.evaluate(() => { const m = document.querySelector('.mark__on-dark').getBoundingClientRect(), c = document.querySelector('.hero__film').getBoundingClientRect();
-    return m.top > innerHeight / 2 && m.bottom <= c.top && c.bottom <= innerHeight; }), 'landscape phone: title low, credit on screen');
+  assert.ok(await page.evaluate(() => { const m = document.querySelector('.mark__on-dark').getBoundingClientRect();
+    return m.top > innerHeight / 2 && m.bottom <= innerHeight; }), 'landscape phone: title low, on screen');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(300);
   await page.locator('.hero__pause').click();
   assert.ok(await page.evaluate(() => document.querySelector('.hero__video').paused), 'montage pauses');
   assert.equal(await page.locator('.hero__pause').getAttribute('aria-label'), 'Play the showreel', 'button offers Play');
-  assert.equal(await page.locator('.hero__pause').textContent(), 'Play', 'the button says Play');
   assert.equal(await page.evaluate(() => new Set(CUTS.map(([, s]) => s.split('-')[0])).size), 8, 'every client is in the montage');
   assert.equal(await page.locator('.hint').count(), 0, 'no "Click a film to watch it" pill');
 
-  // work: brands in the agreed order, with side cutouts on the shared background
-  assert.deepEqual(await page.$$eval('.roll .huge, .screening .huge', (els) => els.map((e) => e.textContent)),
-    ['CyberDost', 'Aamir Khan Productions', 'Marzi', 'Spotify', 'CU Online', 'UltraTech', 'Aadhar', 'Wiom'], 'work follows the agreed order');
+  // work: brands in the team's order (2 Dec), with side cutouts on the shared background
+  assert.deepEqual(await page.$$eval('.roll .huge', (els) => els.map((e) => e.textContent)),
+    ['Spotify', 'Aamir Khan Productions', 'CyberDost', 'Marzi', 'CU Online', 'Aadhar', 'UltraTech', 'Wiom'], "work follows the team's order");
   for (const name of ['CyberDost', 'Marzi', 'CU Online', 'Wiom']) {
     await page.evaluate((name) => {
       const el = [...document.querySelectorAll('.brand')].find((b) => b.querySelector('.huge').textContent === name);
@@ -157,13 +149,23 @@ const handoffHits = (p) => p.evaluate(async () => {
     assert.ok(await page.evaluate(() => document.body.classList.contains('field-on')), `${name}: side cutouts show`);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 10, 8)', `${name}: the background stays black`);
   }
-  await page.evaluate(() => { const y = document.getElementById('spotify').offsetTop; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
-  await page.waitForTimeout(1500);
-  assert.ok(await page.evaluate(() => !document.querySelector('.screen__video').paused), 'Spotify films play in place when on screen');
-  assert.ok(await page.evaluate(() => document.body.classList.contains('field-on')), 'Spotify: side cutouts show');
-  await page.evaluate(() => document.querySelector('.screen__video').dispatchEvent(new Event('ended')));
-  assert.match(await page.locator('.screen__video').getAttribute('src'), /spotify-lights\.mp4/, 'the next Spotify film rolls on');
-  await page.locator('.brand__films a[data-film="cyberdost-phulera"]').click();
+  // every film is in its brand's slider: one slide each, the first lit; Next slides to the next film and counts it, and the page stays put
+  assert.deepEqual(await page.$$eval('.brand', (els) => els.map((b) => b.querySelectorAll('.slide').length)), [3, 1, 4, 1, 1, 2, 1, 5], 'every film has a slide (18)');
+  assert.equal(await page.locator('.slider--one .slider__nav').count(), 0, 'a single film has no arrows');
+  await page.evaluate(() => { const el = document.getElementById('wiom'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
+  await page.waitForTimeout(500);
+  const y0 = await page.evaluate(() => scrollY);
+  assert.ok(await page.evaluate(() => document.querySelector('#wiom .slide').classList.contains('is-current') && document.querySelector('#wiom .slider__prev').disabled), 'Wiom: the first film is lit, Previous is off');
+  await page.locator('#wiom .slider__next').click();
+  await page.waitForFunction(() => document.querySelector('#wiom .slider__count').textContent === '2 / 5', null, { timeout: 3000 });
+  await page.waitForTimeout(900);
+  assert.ok(await page.evaluate(() => { const t = document.querySelector('#wiom .slider__track'), s = document.querySelectorAll('#wiom .slide')[1], r = s.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    return s.classList.contains('is-current') && Math.abs(r.left + r.width / 2 - (tr.left + tr.width / 2)) < 4; }), 'Next slides the second film to the middle and lights it');
+  assert.ok(Math.abs(await page.evaluate(() => scrollY) - y0) < 40, 'the page stays put while the films slide');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the slider rows never widen the page');
+  await page.evaluate(() => { const el = document.getElementById('cyberdost'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
+  await page.waitForTimeout(500);
+  await page.locator('.slide a[data-film="cyberdost-phulera"]').click();
   assert.match(await page.locator('.lb__media iframe').getAttribute('src'), /r0bzNean0go/, 'a film opens in the viewer');
   assert.equal(await page.locator('[data-field="director"]').textContent(), ' · Directed by Deepak Mishra', 'the viewer names the director');
   await page.keyboard.press('ArrowRight');
@@ -284,33 +286,28 @@ const handoffHits = (p) => p.evaluate(async () => {
     return brief.bottom <= screen.top + 1 && screen.left >= 0 && screen.right <= innerWidth + 1 && screen.bottom <= innerHeight;
   }), 'Email a brief sits in the top bar, clear of the whole montage');
   // the phone's first screen is mostly film: a tall crop under the chrome, every cut's faces whole and clear of the logo standing over
-  // its foot, the credit under it, and no empty band of flat colour
+  // its foot, Pause under it, and no empty band of flat colour
   for (const [width, height] of [[375, 812], [390, 844], [360, 640], [430, 932]]) {
     await phone.setViewportSize({ width, height });
     await phone.waitForTimeout(300);
     const m = await phone.evaluate(() => {
       const s = document.querySelector('.hero__screen').getBoundingClientRect(), mark = document.querySelector('.mark__on-dark').getBoundingClientRect();
-      const c = document.querySelector('.hero__film').getBoundingClientRect(), bar = document.querySelector('.chrome').getBoundingClientRect();
+      const c = document.querySelector('.hero__pause').getBoundingClientRect(), bar = document.querySelector('.chrome').getBoundingClientRect();
       const b = document.querySelector('.chrome .brief').getBoundingClientRect();
       return { film: s.width * s.height / (innerWidth * innerHeight), full: Math.abs(s.width - innerWidth) < 1 && Math.abs(s.top - bar.bottom) < 1,
         logo: Math.abs(mark.bottom - s.bottom) <= 8, credit: c.top >= s.bottom - 1 && c.bottom <= innerHeight, below: innerHeight - c.bottom,
         brief: b.top >= 0 && b.bottom <= s.top + 1 && b.right <= innerWidth };
     });
     assert.ok(m.full && m.film >= 0.55, `${width}x${height}: the film fills the first screen under the chrome (${Math.round(m.film * 100)}%)`);
-    assert.ok(m.logo && m.credit && m.brief, `${width}x${height}: the logo stands on the film's foot, the credit under it, Email a brief in the bar`);
-    assert.ok(m.below <= 0.12 * height, `${width}x${height}: no empty band of flat colour under the credit (${Math.round(m.below)}px)`);
+    assert.ok(m.logo && m.credit && m.brief, `${width}x${height}: the logo stands on the film's foot, Pause under it, Email a brief in the bar`);
+    assert.ok(m.below <= 0.12 * height, `${width}x${height}: no empty band of flat colour under the film (${Math.round(m.below)}px)`);
     assert.deepEqual(await faceCheck(phone, ALL, { sides: true, top: true }), [], `${width}x${height}: every face whole and clear of the logo, on all 15 cuts`);
   }
   // the first scroll: the logo docks without ever touching the credit under it, measured on every painted frame, scrolling down and back
   // up in 3px steps and in small wheel ticks; it never comes closer than it stands at rest (before, the credit slid up into it)
-  const creditGap = `() => { // px from the logo's foot down to the nearest credit word beneath it (box to box)
-    const m = document.querySelector('.mark__on-dark').getBoundingClientRect();
-    let gap = Infinity;
-    for (const el of document.querySelectorAll('.hero__brand, .hero__title, .hero__by, .hero__pause')) {
-      const rg = document.createRange(); rg.selectNodeContents(el);
-      for (const r of rg.getClientRects()) if (r.right > m.left && r.left < m.right) gap = Math.min(gap, r.top - m.bottom);
-    }
-    return gap;
+  const creditGap = `() => { // px from the logo's foot down to Pause beneath it (box to box)
+    const m = document.querySelector('.mark__on-dark').getBoundingClientRect(), r = document.querySelector('.hero__pause').getBoundingClientRect();
+    return r.right > m.left && r.left < m.right ? r.top - m.bottom : Infinity;
   }`;
   for (const [width, height] of [[390, 844], [360, 640], [430, 932]]) {
     await phone.setViewportSize({ width, height });
@@ -343,8 +340,8 @@ const handoffHits = (p) => p.evaluate(async () => {
     'rgb(11, 10, 8)', 'phone: the field around the film uses the site background');
   await phone.evaluate(() => (lenis ? lenis.scrollTo(innerHeight * 0.4, { immediate: true }) : scrollTo(0, innerHeight * 0.4)));
   await phone.waitForTimeout(400);
-  assert.ok(await phone.evaluate(() => document.querySelector('.hero__film').getBoundingClientRect().top
-    >= document.querySelector('.hero__screen').getBoundingClientRect().bottom - 1), 'phone: the credit never slides over the film on scroll');
+  assert.ok(await phone.evaluate(() => document.querySelector('.hero__pause').getBoundingClientRect().top
+    >= document.querySelector('.hero__screen').getBoundingClientRect().bottom - 1), 'phone: Pause never slides over the film on scroll');
   await phone.evaluate(() => (lenis ? lenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0)));
   await phone.waitForTimeout(300);
   assert.ok(!(await phone.locator('#nav a[href="#about"]').isVisible()), 'phone menu starts closed');

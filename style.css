@@ -188,10 +188,22 @@ main { position: relative; z-index: 1; }
 .pill--dark:hover { background: var(--gold-hi); }
 
 /* click-through: the full-width sections let clicks reach the side cutouts behind them */
-.closing, .screening, .brand { pointer-events: none; }
-.closing a, .closing dl, .screen, .screen__line, .screening .brand__films, .brand > * { pointer-events: auto; }
+.closing, .brand { pointer-events: none; }
+.closing a, .closing dl, .brand > * { pointer-events: auto; }
 
 /* ---------- hero montage ---------- */
+/* Pause: the one thing on the picture besides the logo (the team wants no words on the reel), an icon, bottom-right: two bars, a triangle
+   while held. It dissolves as the hero leaves: on the compositor with the scroll (app.js sets the range), or app.js fades it itself */
+.hero__pause {
+  position: absolute; z-index: 2; right: var(--gut); bottom: 26px; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(239, 230, 210, .35); background: rgba(11, 10, 8, .3); color: var(--ivory); transition: border-color .3s, color .3s;
+}
+.hero__pause:hover { border-color: var(--gold); color: var(--gold-hi); }
+.hero__pause::before { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 12px; box-sizing: border-box; border-inline: 3px solid currentColor; }
+.hero__pause[aria-label^="Play"]::before { width: 0; height: 0; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; translate: 2px 0; }
+@keyframes credit-out { from { opacity: 1; } 10%, to { opacity: 0; } }
+@supports (animation-timeline: scroll()) { .hero__pause { animation: credit-out linear both; animation-timeline: scroll(root); } }
+.hero__pause.is-gone { visibility: hidden; }
 .hero { position: relative; height: 100svh; min-height: 320px; overflow: hidden; background: #000; }
 .hero__screen { position: absolute; inset: 0; overflow: hidden; }
 /* the framing follows each cut (frameCut in app.js): heads stay in, and a burned-in client logo never sits under the brief and Menu */
@@ -222,48 +234,7 @@ main { position: relative; z-index: 1; }
   42% { transform: translate(-97px, -22px); } 57% { transform: translate(78px, 64px); } 71% { transform: translate(-29px, 101px); }
   85% { transform: translate(112px, -47px); }
 }
-/* the credit, one line across the foot: client and film from the left, the director against Pause on the right. Each part keeps a
-   fixed anchor, so nothing moves when the cut changes the words. The link is the words only, not the gap between them */
-.hero__film, .hero__pause { position: absolute; z-index: 2; bottom: 30px; font: 400 clamp(15px, .9vw, 19px)/1.4 var(--sans); }
-.hero__film {
-  left: 0; right: 0; padding: 0 var(--gut); display: grid; white-space: nowrap; color: var(--ivory); text-decoration: none; pointer-events: none;
-  /* the client in the left margin; the film from the thermometer's bulb; the director ending under the S of FILMS (the artwork's own edges) */
-  grid-template-columns: max(11.4em, calc(50% - var(--big-w) * 250 / 504)) max-content minmax(0, 1fr) calc(50% - var(--big-w) * 245 / 504);
-}
-.hero__film > span { justify-self: start; pointer-events: auto; } /* the words, not the whole column */
-.hero__film > .hero__by { justify-self: end; }
-.hero__brand { font-weight: 600; color: var(--gold); }
-.hero__title { text-decoration: underline 1px transparent; text-underline-offset: 5px; transition: text-decoration-color .3s; }
-.hero__by { color: rgba(239, 230, 210, .7); }
-.hero__film:hover .hero__title { text-decoration-color: var(--gold); }
-.hero__film:focus-visible { outline: 0; }
-.hero__film:focus-visible > span:not(:empty) { outline: 2px solid var(--gold); outline-offset: 5px; }
-.hero__pause {
-  right: var(--gut); padding: 0; border: 0; background: none; cursor: pointer; color: var(--ivory);
-  text-decoration: underline 1px transparent; text-underline-offset: 5px; transition: text-decoration-color .3s;
-}
-.hero__pause:hover { text-decoration-color: var(--gold); }
-/* as the hero leaves, the credit dissolves before it reaches the chrome (gone 16px under the bar), so it never runs under the docked logo
-   or the block. On the compositor, with the scroll (app.js sets the range; a view() timeline lagged a frame); app.js fades it itself where
-   there are no scroll timelines. It fades over the first 48px of a 480px range and stays out, so the range ends only off screen */
-@keyframes credit-out { from { opacity: 1; } 10%, to { opacity: 0; } } /* an explicit start: an implicit one is re-read from the page on every colour change, which restarted it a frame late */
-@supports (animation-timeline: scroll()) {
-  .hero__film, .hero__pause { animation: credit-out linear both; animation-timeline: scroll(root); }
-}
-.hero__film.is-gone, .hero__pause.is-gone { visibility: hidden; }
 
-/* Spotify screening: the films play in place, one rolling into the next */
-.screening { display: grid; justify-items: center; align-content: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
-.screen { position: relative; width: min(900px, 100%); aspect-ratio: 16 / 9; background: var(--raise); box-shadow: 0 0 0 1px var(--hair), 0 30px 80px rgba(0, 0, 0, .6); }
-.screen__video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
-.screen__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--yellow)); transform: scaleX(0); transform-origin: left; }
-.screen__sound {
-  position: absolute; right: 14px; bottom: 14px; padding: 9px 14px; border-radius: 9px; cursor: pointer;
-  font: 500 13px var(--sans); color: var(--ivory); background: var(--glass); border: 1px solid var(--hair);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: border-color .3s, color .3s;
-}
-.screen__sound:hover, .screen__sound[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
-.screen__line { margin: 0; max-width: 34em; font: 400 17px/1.45 var(--sans); color: var(--ivory-2); }
 
 /* ---------- directors ---------- */
 .people { padding: 18vh 24px 16vh; }
@@ -297,14 +268,38 @@ main { position: relative; z-index: 1; }
 /* ---------- roll + statements ---------- */
 .statement-block { min-height: 92svh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 0 24px; text-align: center; }
 #work { min-height: 0; padding: clamp(84px, 12vw, 148px) 24px clamp(24px, 4vw, 56px); }
-.brand { display: grid; justify-items: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
-.brand__still { display: block; width: min(580px, 86vw); aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); box-shadow: 0 0 0 1px var(--hair); }
-.brand__still img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-.brand__still:hover img { transform: scale(1.04); }
-.brand__cap { margin: -10px 0 0; font-size: 12px; color: var(--ivory-2); }
-.brand__films { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; max-width: 640px; font-size: 13px; }
-.brand__films a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.brand__films a:hover { color: var(--gold-hi); }
+.brand { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
+.brand__cap { margin: -8px 0 6px; max-width: 46em; font-size: 13px; color: var(--ivory-2); }
+/* each brand is one sliding row of its films, edge to edge: the film on show sits in the middle, lit; its neighbours peek in at the
+   edges, dimmed and a step back, and slide to the middle on a swipe, a sideways scroll or the arrows (app.js keeps the count) */
+.slider { --slide: min(880px, 62vw); justify-self: stretch; margin-inline: -24px; }
+.slider__track {
+  position: relative; display: flex; gap: clamp(14px, 1.6vw, 28px); margin: 0; padding: 0 calc((100% - var(--slide)) / 2); list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+}
+.slider__track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 var(--slide); scroll-snap-align: center; transition: transform .8s var(--ease); }
+.slide > a { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); box-shadow: 0 0 0 1px var(--hair); }
+.slide img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .6s ease; }
+.slide > a:hover img { transform: scale(1.04); }
+.slide__title { margin: 14px 0 0; font: 500 15px/1.35 var(--sans); color: var(--ivory); text-align: left; transition: opacity .6s ease; }
+.slider:not(.slider--one) .slide:not(.is-current) { transform: scale(.92); }
+.slider:not(.slider--one) .slide:not(.is-current) img { filter: brightness(.38) saturate(.7); }
+.slider:not(.slider--one) .slide:not(.is-current) .slide__title { opacity: .35; }
+.slider__nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
+.slider__prev, .slider__next {
+  position: relative; width: 44px; height: 44px; border: 1px solid var(--hair); border-radius: 50%; background: none; color: var(--ivory);
+  cursor: pointer; transition: border-color .3s, color .3s, opacity .3s;
+}
+.slider__prev::before, .slider__next::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+}
+.slider__next::before { rotate: -45deg; translate: -2px 0; }
+.slider__prev::before { rotate: 135deg; translate: 2px 0; }
+.slider__prev:hover:not(:disabled), .slider__next:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-hi); }
+:is(.slider__prev, .slider__next):disabled { opacity: .3; cursor: default; }
+.slider__count { min-width: 3.6em; font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: var(--ivory-2); }
+@media (prefers-reduced-motion: reduce) { .slider__track { scroll-behavior: auto; } }
 .js :is(.brand, .ip-row) > * { opacity: 0; transform: translateY(36px); transition: opacity .9s ease, transform 1.2s var(--ease); }
 .js :is(.brand, .ip-row) > :nth-child(2) { transition-delay: .08s; }
 .js .brand > :nth-child(n+3) { transition-delay: .16s; }
@@ -383,8 +378,6 @@ main { position: relative; z-index: 1; }
 /* ---------- tablets ---------- */
 @media (max-width: 1100px) {
   :root { --bar: 72px; --gut: 28px; --dock-w: 128px; --big-w: min(64vw, 110svh); --big-bottom: calc(100svh - 120px); --thermo-w: 96px; }
-  .hero__film { right: 5em; grid-template-columns: 13em minmax(0, 1fr); font-size: 14px; }
-  .hero__film > .hero__by { grid-column: 2; justify-self: start; }
 }
 
 /* short screens (a landscape phone): the title sits lower, under the faces, on the credit */
@@ -396,7 +389,7 @@ main { position: relative; z-index: 1; }
      under it. The chrome keeps its own strip of that colour, so the block never sits on a head */
   :root {
     --bar: 60px; --gut: 16px; --dock-w: 104px; --big-w: 86vw; --thermo-w: 52px;
-    --foot: 108px; /* the credit's strip under the film */
+    --foot: 96px; /* the strip under the film, for Pause; shorter makes the tall crop too narrow and cuts faces at the sides (cuts 5, 10) */
     --big-bottom: calc(100svh - var(--foot) - 4px);
   }
   .chrome__act { height: 44px; }
@@ -408,10 +401,7 @@ main { position: relative; z-index: 1; }
   .hero__screen { top: var(--bar); bottom: var(--foot); }
   /* the film's foot sinks into the flat colour of the credit strip, so the logo stands on one ground, not on a seam */
   .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--foot); height: 14%; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
-  .hero__film, .hero__pause { top: calc(100svh - var(--foot) + 16px); bottom: auto; font-size: 14px; }
-  .hero__film { right: 64px; grid-template-columns: minmax(0, 1fr); white-space: normal; }
-  .hero__film > .hero__by { grid-column: auto; }
-  .hero__film > span { text-wrap: balance; } /* no lone "Bachchan" on a line of its own */
+  .hero__pause { top: calc(100svh - var(--foot) + 6px); bottom: auto; right: 14px; }
   /* a phone has no room for a gutter column that stays empty on the hero: the list sits on the logo's edge and the thermometer
      follows the word it marks */
   .nav { padding-left: var(--gut); }
@@ -422,7 +412,8 @@ main { position: relative; z-index: 1; }
   .nav__foot { grid-column: 1; grid-row: auto; margin: 22px 0 0; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--hair); justify-self: stretch; font-size: 14px; }
   .nav__mail { margin: 6px 0 16px; font-size: 24px; }
   .field { display: none; } /* the films run edge to edge, so the side cutouts could only peek in as slivers at the screen edges */
-  .brand, .screening { padding: 30px 18px; gap: 16px; }
+  .brand { padding: 30px 18px; gap: 16px; }
+  .slider { --slide: 84vw; margin-inline: -18px; }
   /* the lit row of the list names the client, so the big name is left to screen readers; the list fills the rest of the screen */
   .ip-row { grid-template-columns: 1fr; }
   .row, .rows--small .row { grid-template-columns: 1fr; }
