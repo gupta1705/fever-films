@@ -149,19 +149,25 @@ const handoffHits = (p) => p.evaluate(async () => {
     assert.ok(await page.evaluate(() => document.body.classList.contains('field-on')), `${name}: side cutouts show`);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 10, 8)', `${name}: the background stays black`);
   }
-  // every film is in its brand's slider: one slide each, the first lit; Next slides to the next film and counts it, and the page stays put
+  // every film is in its brand's slider: one slide each, the first lit and its title underlined. A title slides its film to the middle;
+  // a click on the dimmed neighbour slides it in instead of playing it; the page stays put
   assert.deepEqual(await page.$$eval('.brand', (els) => els.map((b) => b.querySelectorAll('.slide').length)), [3, 1, 4, 1, 1, 2, 1, 5], 'every film has a slide (18)');
-  assert.equal(await page.locator('.slider--one .slider__nav').count(), 0, 'a single film has no arrows');
+  assert.equal(await page.locator('.slider--one .slider__index').count(), 0, 'a single film has no index, just its title');
+  assert.equal(await page.locator('.slider__prev, .slider__next, .slider__count').count(), 0, 'no arrow buttons or counter');
   await page.evaluate(() => { const el = document.getElementById('wiom'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await page.waitForTimeout(500);
   const y0 = await page.evaluate(() => scrollY);
-  assert.ok(await page.evaluate(() => document.querySelector('#wiom .slide').classList.contains('is-current') && document.querySelector('#wiom .slider__prev').disabled), 'Wiom: the first film is lit, Previous is off');
-  await page.locator('#wiom .slider__next').click();
-  await page.waitForFunction(() => document.querySelector('#wiom .slider__count').textContent === '2 / 5', null, { timeout: 3000 });
+  assert.ok(await page.evaluate(() => document.querySelector('#wiom .slide').classList.contains('is-current')
+    && document.querySelector('#wiom .slider__index button').getAttribute('aria-current') === 'true'), 'Wiom: the first film is lit, its title underlined');
+  await page.evaluate(() => document.querySelectorAll('#wiom .slider__index button')[1].click()); // in place: Playwright's click would scroll the page to the button first
+  await page.waitForFunction(() => document.querySelectorAll('#wiom .slider__index button')[1].getAttribute('aria-current') === 'true', null, { timeout: 3000 });
   await page.waitForTimeout(900);
   assert.ok(await page.evaluate(() => { const t = document.querySelector('#wiom .slider__track'), s = document.querySelectorAll('#wiom .slide')[1], r = s.getBoundingClientRect(), tr = t.getBoundingClientRect();
     return s.classList.contains('is-current') && Math.abs(r.left + r.width / 2 - (tr.left + tr.width / 2)) < 4; }), 'Next slides the second film to the middle and lights it');
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y0) < 40, 'the page stays put while the films slide');
+  await page.evaluate(() => document.querySelectorAll('#wiom .slide a')[2].click()); // the dimmed neighbour on the right
+  await page.waitForFunction(() => document.querySelectorAll('#wiom .slider__index button')[2].getAttribute('aria-current') === 'true', null, { timeout: 3000 });
+  assert.equal(await page.evaluate(() => document.querySelector('.lightbox').open), false, 'a dimmed neighbour slides in rather than playing');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the slider rows never widen the page');
   await page.evaluate(() => { const el = document.getElementById('cyberdost'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await page.waitForTimeout(500);

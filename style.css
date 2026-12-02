@@ -271,7 +271,7 @@ main { position: relative; z-index: 1; }
 .brand { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
 .brand__cap { margin: -8px 0 6px; max-width: 46em; font-size: 13px; color: var(--ivory-2); }
 /* each brand is one sliding row of its films, edge to edge: the film on show sits in the middle, lit; its neighbours peek in at the
-   edges, dimmed and a step back, and slide to the middle on a swipe, a sideways scroll or the arrows (app.js keeps the count) */
+   edges, dimmed and a step back, and slide to the middle on a swipe, a sideways scroll, a click on them or on their title (app.js) */
 .slider { --slide: min(880px, 62vw); justify-self: stretch; margin-inline: -24px; }
 .slider__track {
   position: relative; display: flex; gap: clamp(14px, 1.6vw, 28px); margin: 0; padding: 0 calc((100% - var(--slide)) / 2); list-style: none;
@@ -282,23 +282,28 @@ main { position: relative; z-index: 1; }
 .slide > a { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); box-shadow: 0 0 0 1px var(--hair); }
 .slide img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .6s ease; }
 .slide > a:hover img { transform: scale(1.04); }
-.slide__title { margin: 14px 0 0; font: 500 15px/1.35 var(--sans); color: var(--ivory); text-align: left; transition: opacity .6s ease; }
+.slide__title { margin: 22px 0 0; padding-bottom: 12px; font: 500 clamp(15px, 1vw, 17px)/1.3 var(--sans); color: var(--ivory); text-align: left; }
 .slider:not(.slider--one) .slide:not(.is-current) { transform: scale(.92); }
 .slider:not(.slider--one) .slide:not(.is-current) img { filter: brightness(.38) saturate(.7); }
-.slider:not(.slider--one) .slide:not(.is-current) .slide__title { opacity: .35; }
-.slider__nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
-.slider__prev, .slider__next {
-  position: relative; width: 44px; height: 44px; border: 1px solid var(--hair); border-radius: 50%; background: none; color: var(--ivory);
-  cursor: pointer; transition: border-color .3s, color .3s, opacity .3s;
+.slider:not(.slider--one) .slide:not(.is-current) > a { cursor: e-resize; }
+.slider:not(.slider--one) .slide:has(~ .slide.is-current) > a { cursor: w-resize; }
+/* the index: the films' own titles, set under the film on show and on its left edge. The one on show is lit, with a gold line that draws
+   in under it; the rest wait in a muted tone and light up on hover. No arrows, no count: the titles say what is next */
+.slider__index {
+  display: flex; flex-wrap: wrap; gap: 4px clamp(22px, 2.4vw, 40px); width: var(--slide); margin: 22px auto 0; padding: 0; list-style: none;
 }
-.slider__prev::before, .slider__next::before {
-  content: ""; position: absolute; inset: 0; margin: auto; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+.slider__index button {
+  position: relative; padding: 8px 0 12px; border: 0; background: none; cursor: pointer; text-align: left;
+  font: 500 clamp(15px, 1vw, 17px)/1.3 var(--sans); letter-spacing: -.005em; color: rgba(239, 230, 210, .42); transition: color .5s ease;
 }
-.slider__next::before { rotate: -45deg; translate: -2px 0; }
-.slider__prev::before { rotate: 135deg; translate: 2px 0; }
-.slider__prev:hover:not(:disabled), .slider__next:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-hi); }
-:is(.slider__prev, .slider__next):disabled { opacity: .3; cursor: default; }
-.slider__count { min-width: 3.6em; font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: var(--ivory-2); }
+.slider__index button::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1.5px; background: var(--gold);
+  transform: scaleX(0); transform-origin: right; transition: transform .7s var(--ease);
+}
+.slider__index button:hover { color: rgba(239, 230, 210, .8); }
+.slider__index button[aria-current="true"] { color: var(--ivory); }
+.slider__index button[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
+.slider__index button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .slider__track { scroll-behavior: auto; } }
 .js :is(.brand, .ip-row) > * { opacity: 0; transform: translateY(36px); transition: opacity .9s ease, transform 1.2s var(--ease); }
 .js :is(.brand, .ip-row) > :nth-child(2) { transition-delay: .08s; }
