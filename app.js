@@ -133,37 +133,14 @@ $$('.roster__portrait img').forEach((photo) => {
 });
 
 
-// ---------- Work: each brand's films slide. The one nearest the middle is current: lit, and its title in the index underlined. A title,
-// a click on a dimmed neighbour, or the arrow keys slide a film to the middle; a click on the film in the middle plays it ----------
-$$('.slider:not(.slider--one)').forEach((slider) => {
-  const track = $('.slider__track', slider), slides = [...track.children], titles = $$('.slider__index button', slider);
-  let cur = -1;
-  const centre = (s) => s.offsetLeft + s.offsetWidth / 2;
-  const settle = () => {
-    const mid = track.scrollLeft + track.clientWidth / 2;
-    const i = slides.reduce((best, s, k) => (Math.abs(centre(s) - mid) < Math.abs(centre(slides[best]) - mid) ? k : best), 0);
-    if (i === cur) return;
-    cur = i;
-    slides.forEach((s, k) => s.classList.toggle('is-current', k === i));
-    titles.forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
-  };
-  const go = (i) => track.scrollTo({ left: centre(slides[clamp(i, 0, slides.length - 1)]) - track.clientWidth / 2 });
-  titles.forEach((t, k) => t.addEventListener('click', () => go(k)));
-  track.addEventListener('click', (e) => { // a dimmed neighbour slides in rather than playing
-    const k = slides.indexOf(e.target.closest('.slide'));
-    if (k < 0 || k === cur) return;
-    e.preventDefault(); e.stopPropagation();
-    go(k);
-  });
-  slider.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    go(cur + (e.key === 'ArrowRight' ? 1 : -1));
-    titles[clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, titles.length - 1)]?.focus({ preventScroll: true });
-  });
-  track.addEventListener('scroll', settle, { passive: true });
-  addEventListener('resize', settle);
-  settle();
+// ---------- Work: a brand's films roll past like the BTS strips. The films are repeated until a set is wider than any screen (two films
+// alone would leave a gap), then the set is doubled so the loop has no seam; the copies are hidden from keyboards and screen readers ----------
+if (!reduce) $$('.reel__track').forEach((track) => {
+  const films = [...track.children], times = Math.ceil(7 / films.length); // a set of at least 7 films: wider than a 4K screen
+  const copy = (li) => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $$('a', c).forEach((a) => { a.tabIndex = -1; }); track.append(c); };
+  for (let k = 1; k < times; k++) films.forEach(copy);
+  [...track.children].forEach(copy);
+  track.style.setProperty('--dur', `${films.length * times * 9}s`);
 });
 
 // ---------- menu: the section on screen is marked by the logo's thermometer; the logo docks top-left as the hero scrolls away ----------

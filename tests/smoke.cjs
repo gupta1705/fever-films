@@ -136,7 +136,9 @@ const handoffHits = (p) => p.evaluate(async () => {
   assert.equal(await page.evaluate(() => new Set(CUTS.map(([, s]) => s.split('-')[0])).size), 8, 'every client is in the montage');
   assert.equal(await page.locator('.hint').count(), 0, 'no "Click a film to watch it" pill');
 
-  // work: brands in the team's order (2 Dec), with side cutouts on the shared background
+  // work: brands in the team's order (2 Dec); the brand's caption clears its name's descenders
+  assert.ok(await page.evaluate(() => { const b = document.getElementById('cyberdost'), h = b.querySelector('.huge'), r = document.createRange(); r.selectNodeContents(h);
+    return b.querySelector('.brand__cap').getBoundingClientRect().top - h.getBoundingClientRect().bottom >= 28; }), "CyberDost: the caption sits clear of the y's tail");
   assert.deepEqual(await page.$$eval('.roll .huge', (els) => els.map((e) => e.textContent)),
     ['Spotify', 'Aamir Khan Productions', 'CyberDost', 'Marzi', 'CU Online', 'Aadhar', 'UltraTech', 'Wiom'], "work follows the team's order");
   for (const name of ['CyberDost', 'Marzi', 'CU Online', 'Wiom']) {
@@ -149,29 +151,30 @@ const handoffHits = (p) => p.evaluate(async () => {
     assert.ok(await page.evaluate(() => document.body.classList.contains('field-on')), `${name}: side cutouts show`);
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 10, 8)', `${name}: the background stays black`);
   }
-  // every film is in its brand's slider: one slide each, the first lit and its title underlined. A title slides its film to the middle;
-  // a click on the dimmed neighbour slides it in instead of playing it; the page stays put
-  assert.deepEqual(await page.$$eval('.brand', (els) => els.map((b) => b.querySelectorAll('.slide').length)), [3, 1, 4, 1, 1, 2, 1, 5], 'every film has a slide (18)');
-  assert.equal(await page.locator('.slider--one .slider__index').count(), 0, 'a single film has no index, just its title');
-  assert.equal(await page.locator('.slider__prev, .slider__next, .slider__count').count(), 0, 'no arrow buttons or counter');
-  await page.evaluate(() => { const el = document.getElementById('wiom'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
+  // a brand's films roll past in a strip like the BTS photos: every film is in it once (plus hidden copies for the loop), it moves by
+  // itself, waits under the mouse, and never widens the page; a brand with one film shows it still
+  assert.deepEqual(await page.$$eval('.brand', (els) => els.map((b) => b.querySelectorAll('.slide:not([aria-hidden])').length)), [3, 1, 4, 1, 1, 2, 1, 5], 'every film has a place (18)');
+  assert.equal(await page.locator('.reel').count(), 4, 'the four brands with several films roll');
+  assert.equal(await page.locator('.slide:not([aria-hidden]) .slide__title').count(), 18, 'every film has its title under it');
+  assert.equal(await page.locator('[class*="slider"]').count(), 0, 'no slider controls: no arrows, counters, title lists or progress lines');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.reel__track')].every((t) => t.scrollWidth / 2 >= innerWidth
+    && t.querySelectorAll('.slide[aria-hidden]').length >= t.querySelectorAll('.slide:not([aria-hidden])').length)), 'each strip is long enough to loop without a gap');
+  await page.mouse.move(2, 2);
+  await page.evaluate(() => { const el = document.querySelector('#aadhar .reel'), y = el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await page.waitForTimeout(500);
-  const y0 = await page.evaluate(() => scrollY);
-  assert.ok(await page.evaluate(() => document.querySelector('#wiom .slide').classList.contains('is-current')
-    && document.querySelector('#wiom .slider__index button').getAttribute('aria-current') === 'true'), 'Wiom: the first film is lit, its title underlined');
-  await page.evaluate(() => document.querySelectorAll('#wiom .slider__index button')[1].click()); // in place: Playwright's click would scroll the page to the button first
-  await page.waitForFunction(() => document.querySelectorAll('#wiom .slider__index button')[1].getAttribute('aria-current') === 'true', null, { timeout: 3000 });
-  await page.waitForTimeout(900);
-  assert.ok(await page.evaluate(() => { const t = document.querySelector('#wiom .slider__track'), s = document.querySelectorAll('#wiom .slide')[1], r = s.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    return s.classList.contains('is-current') && Math.abs(r.left + r.width / 2 - (tr.left + tr.width / 2)) < 4; }), 'Next slides the second film to the middle and lights it');
-  assert.ok(Math.abs(await page.evaluate(() => scrollY) - y0) < 40, 'the page stays put while the films slide');
-  await page.evaluate(() => document.querySelectorAll('#wiom .slide a')[2].click()); // the dimmed neighbour on the right
-  await page.waitForFunction(() => document.querySelectorAll('#wiom .slider__index button')[2].getAttribute('aria-current') === 'true', null, { timeout: 3000 });
-  assert.equal(await page.evaluate(() => document.querySelector('.lightbox').open), false, 'a dimmed neighbour slides in rather than playing');
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the slider rows never widen the page');
+  const drift = (id) => page.evaluate((id) => new Promise((done) => { const t = document.querySelector(`#${id} .reel__track`), x = () => new DOMMatrix(getComputedStyle(t).transform).m41, a = x();
+    setTimeout(() => done(x() - a), 600); }), id);
+  assert.ok(await drift('aadhar') < -5, 'Aadhar: the films roll by themselves');
+  assert.ok(await drift('cyberdost') > 5, 'the next strip rolls the other way');
+  const rb = await page.locator('#aadhar .reel').boundingBox();
+  await page.mouse.move(rb.x + rb.width / 2, rb.y + rb.height / 2);
+  await page.waitForTimeout(200);
+  assert.ok(Math.abs(await drift('aadhar')) < 1, 'the strip waits while the mouse is on it');
+  await page.mouse.move(2, 2);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the rolling strips never widen the page');
   await page.evaluate(() => { const el = document.getElementById('cyberdost'), y = el.getBoundingClientRect().top + scrollY; lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); });
   await page.waitForTimeout(500);
-  await page.locator('.slide a[data-film="cyberdost-phulera"]').click();
+  await page.evaluate(() => document.querySelector('.slide:not([aria-hidden]) a[data-film="cyberdost-phulera"]').click()); // in place: it is moving
   assert.match(await page.locator('.lb__media iframe').getAttribute('src'), /r0bzNean0go/, 'a film opens in the viewer');
   assert.equal(await page.locator('[data-field="director"]').textContent(), ' · Directed by Deepak Mishra', 'the viewer names the director');
   await page.keyboard.press('ArrowRight');

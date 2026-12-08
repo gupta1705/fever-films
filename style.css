@@ -269,42 +269,22 @@ main { position: relative; z-index: 1; }
 .statement-block { min-height: 92svh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 0 24px; text-align: center; }
 #work { min-height: 0; padding: clamp(84px, 12vw, 148px) 24px clamp(24px, 4vw, 56px); }
 .brand { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; padding: clamp(32px, 5vw, 72px) 24px; text-align: center; }
-.brand__cap { margin: -8px 0 6px; max-width: 46em; font-size: 13px; color: var(--ivory-2); }
-/* each brand is one sliding row of its films, edge to edge: the film on show sits in the middle, lit; its neighbours peek in at the
-   edges, dimmed and a step back, and slide to the middle on a swipe, a sideways scroll, a click on them or on their title (app.js) */
-.slider { --slide: min(880px, 62vw); justify-self: stretch; margin-inline: -24px; }
-.slider__track {
-  position: relative; display: flex; gap: clamp(14px, 1.6vw, 28px); margin: 0; padding: 0 calc((100% - var(--slide)) / 2); list-style: none;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
-}
-.slider__track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 var(--slide); scroll-snap-align: center; transition: transform .8s var(--ease); }
+.brand__cap { margin: 16px 0 6px; max-width: 46em; font-size: 14px; color: var(--ivory-2); } /* clear of the name's descenders (the y of CyberDost) */
+/* a brand's films roll past in a strip, edge to edge, the way the Behind the scenes photos do: one steady drift that never stops, waiting
+   only while the mouse is on it (so a film holds still to be clicked). app.js repeats the films to fill the width and doubles the set, so
+   the roll's -50% lands on the seam. Alternate brands roll the other way. Reduced motion: no roll, scroll it by hand */
+.reel { justify-self: stretch; margin-inline: -24px; overflow: hidden; }
+.reel__track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: roll var(--dur, 60s) linear infinite; }
+.reel--back .reel__track { animation-direction: reverse; }
+.reel:hover .reel__track, .reel:focus-within .reel__track { animation-play-state: paused; }
+.reel .slide { flex: none; width: clamp(280px, 36vw, 620px); padding-right: clamp(12px, 1.4vw, 24px); box-sizing: content-box; }
+.solo { width: min(880px, 62vw); }
+.solo__track { margin: 0; padding: 0; list-style: none; }
 .slide > a { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); box-shadow: 0 0 0 1px var(--hair); }
-.slide img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .6s ease; }
+.slide img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .slide > a:hover img { transform: scale(1.04); }
-.slide__title { margin: 22px 0 0; padding-bottom: 12px; font: 500 clamp(15px, 1vw, 17px)/1.3 var(--sans); color: var(--ivory); text-align: left; }
-.slider:not(.slider--one) .slide:not(.is-current) { transform: scale(.92); }
-.slider:not(.slider--one) .slide:not(.is-current) img { filter: brightness(.38) saturate(.7); }
-.slider:not(.slider--one) .slide:not(.is-current) > a { cursor: e-resize; }
-.slider:not(.slider--one) .slide:has(~ .slide.is-current) > a { cursor: w-resize; }
-/* the index: the films' own titles, set under the film on show and on its left edge. The one on show is lit, with a gold line that draws
-   in under it; the rest wait in a muted tone and light up on hover. No arrows, no count: the titles say what is next */
-.slider__index {
-  display: flex; flex-wrap: wrap; gap: 4px clamp(22px, 2.4vw, 40px); width: var(--slide); margin: 22px auto 0; padding: 0; list-style: none;
-}
-.slider__index button {
-  position: relative; padding: 8px 0 12px; border: 0; background: none; cursor: pointer; text-align: left;
-  font: 500 clamp(15px, 1vw, 17px)/1.3 var(--sans); letter-spacing: -.005em; color: rgba(239, 230, 210, .42); transition: color .5s ease;
-}
-.slider__index button::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1.5px; background: var(--gold);
-  transform: scaleX(0); transform-origin: right; transition: transform .7s var(--ease);
-}
-.slider__index button:hover { color: rgba(239, 230, 210, .8); }
-.slider__index button[aria-current="true"] { color: var(--ivory); }
-.slider__index button[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
-.slider__index button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .slider__track { scroll-behavior: auto; } }
+.slide__title { margin: 14px 0 0; font: 500 clamp(15px, 1vw, 17px)/1.3 var(--sans); color: var(--ivory); text-align: left; }
+@media (prefers-reduced-motion: reduce) { .reel__track { animation: none; } .reel { overflow-x: auto; } }
 .js :is(.brand, .ip-row) > * { opacity: 0; transform: translateY(36px); transition: opacity .9s ease, transform 1.2s var(--ease); }
 .js :is(.brand, .ip-row) > :nth-child(2) { transition-delay: .08s; }
 .js .brand > :nth-child(n+3) { transition-delay: .16s; }
@@ -418,7 +398,9 @@ main { position: relative; z-index: 1; }
   .nav__mail { margin: 6px 0 16px; font-size: 24px; }
   .field { display: none; } /* the films run edge to edge, so the side cutouts could only peek in as slivers at the screen edges */
   .brand { padding: 30px 18px; gap: 16px; }
-  .slider { --slide: 84vw; margin-inline: -18px; }
+  .reel { margin-inline: -18px; }
+  .reel .slide { width: 72vw; }
+  .solo { width: 84vw; }
   /* the lit row of the list names the client, so the big name is left to screen readers; the list fills the rest of the screen */
   .ip-row { grid-template-columns: 1fr; }
   .row, .rows--small .row { grid-template-columns: 1fr; }

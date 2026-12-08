@@ -106,8 +106,9 @@
     </section>
 
     <!-- 2. Our work, in the team's order (2 Dec): Spotify, Aamir Khan, CyberDost (Amitabh Bachchan), Marzi, CU, Aadhar, UltraTech, Wiom.
-         Each brand is one sliding row of all its films: the next one peeks in at the edge; swipe, scroll sideways, click it or its title.
-         The drifting side cutouts run behind the featured work. -->
+         A brand's films roll past in a strip that never stops, like Behind the scenes (it waits while the mouse is on it), each film
+         with its title under it; a click plays it. A brand with one film shows it still.
+         The drifting side cutouts run behind every brand (the team wants them kept, 8 Dec); the film rows sit in front of them. -->
     <div class="statement-block" id="work" data-nav="work" data-field>
       <h2 class="headline" id="work-title">Our work</h2>
       <p class="eyebrow">18 films for brands, studios and the Government of India</p>
@@ -117,25 +118,23 @@
       <article class="brand" id="spotify" data-field>
         <h3 class="huge">Spotify</h3>
         <p class="brand__cap">Spotify x Gullak, Diwali 2026: three one-minute films with the Mishras from Gullak. Directed by Raghav Subbu</p>
-        <div class="slider" role="group" aria-roledescription="carousel" aria-label="Spotify films">
-          <ul class="slider__track">
-            <li class="slide" aria-label="1 of 3"><a class="film" data-film="spotify-laddoo" href="https://www.youtube.com/watch?v=Ll9335RK9R0" aria-label="Watch Laddoo banana fun banao"><img src="img/work/spotify-laddoo.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="2 of 3"><a class="film" data-film="spotify-lights" href="https://www.youtube.com/watch?v=LxK1G7hnbZE" aria-label="Watch Lights lagana fun banao"><img src="img/work/spotify-lights.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="3 of 3"><a class="film" data-film="spotify-rangoli" href="https://www.youtube.com/watch?v=LdShwDXhHEY" aria-label="Watch Rangoli banana fun banao"><img src="img/work/spotify-rangoli.webp" alt="" width="960" height="540" loading="lazy"></a></li>
+        <div class="reel" aria-label="Spotify films">
+          <ul class="reel__track">
+            <li class="slide"><a class="film" data-film="spotify-laddoo" href="https://www.youtube.com/watch?v=Ll9335RK9R0" aria-label="Watch Laddoo banana fun banao"><img src="img/work/spotify-laddoo.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Laddoo banana fun banao</p></li>
+            <li class="slide"><a class="film" data-film="spotify-lights" href="https://www.youtube.com/watch?v=LxK1G7hnbZE" aria-label="Watch Lights lagana fun banao"><img src="img/work/spotify-lights.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Lights lagana fun banao</p></li>
+            <li class="slide"><a class="film" data-film="spotify-rangoli" href="https://www.youtube.com/watch?v=LdShwDXhHEY" aria-label="Watch Rangoli banana fun banao"><img src="img/work/spotify-rangoli.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Rangoli banana fun banao</p></li>
           </ul>
-          <ol class="slider__index" aria-label="Spotify films">
-            <li><button type="button" aria-current="true">Laddoo banana fun banao</button></li>
-            <li><button type="button">Lights lagana fun banao</button></li>
-            <li><button type="button">Rangoli banana fun banao</button></li>
-          </ol>
         </div>
       </article>
 
       <article class="brand" id="aamir-khan" data-field>
         <h3 class="huge">Aamir Khan Productions</h3>
         <p class="brand__cap">Sitaare Zameen Par, on YouTube. Directed by Vaibhav Bundhoo</p>
-        <div class="slider slider--one" role="group" aria-roledescription="carousel" aria-label="Aamir Khan Productions films">
-          <ul class="slider__track">
+        <div class="solo">
+          <ul class="solo__track">
             <li class="slide"><a class="film" data-film="sitaare-zameen-par" href="https://www.youtube.com/watch?v=GBaRZN8YpH8" aria-label="Watch Baap-Bete Ki Nayi Scheme"><img src="img/work/sitaare-zameen-par.webp" alt="" width="960" height="540" loading="lazy"></a>
               <p class="slide__title">Baap-Bete Ki Nayi Scheme</p></li>
           </ul>
@@ -145,27 +144,25 @@
       <article class="brand" id="cyberdost" data-field>
         <h3 class="huge">CyberDost</h3>
         <p class="brand__cap">I4C, Ministry of Home Affairs, with Amitabh Bachchan and the cast of Panchayat. Directed by Deepak Mishra</p>
-        <div class="slider" role="group" aria-roledescription="carousel" aria-label="CyberDost films">
-          <ul class="slider__track">
-            <li class="slide" aria-label="1 of 4"><a class="film" data-film="cyberdost-phulera" href="https://www.youtube.com/watch?v=r0bzNean0go" aria-label="Watch Phulera Mein Cyber Crime"><img src="img/work/cyberdost-phulera.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="2 of 4"><a class="film" data-film="cyberdost-phulera-2" href="https://www.youtube.com/watch?v=rZuU2rsYM5M" aria-label="Watch Phulera Mein Cyber Crime, Part 2"><img src="img/work/cyberdost-phulera-2.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="3 of 4"><a class="film" data-film="cyberdost-scam-calls" href="https://www.youtube.com/watch?v=7wTnUXZS5Eg" aria-label="Watch Aise calls aapko bhi aa rahe hain?"><img src="img/work/cyberdost-scam-calls.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="4 of 4"><a class="film" data-film="cyberdost-panchayat" href="https://www.youtube.com/watch?v=AOBFfhWHu4o" aria-label="Watch Amitabh Bachchan and the Panchayat team"><img src="img/work/cyberdost-panchayat.webp" alt="" width="960" height="540" loading="lazy"></a></li>
+        <div class="reel reel--back" aria-label="CyberDost films">
+          <ul class="reel__track">
+            <li class="slide"><a class="film" data-film="cyberdost-phulera" href="https://www.youtube.com/watch?v=r0bzNean0go" aria-label="Watch Phulera Mein Cyber Crime"><img src="img/work/cyberdost-phulera.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Phulera Mein Cyber Crime</p></li>
+            <li class="slide"><a class="film" data-film="cyberdost-phulera-2" href="https://www.youtube.com/watch?v=rZuU2rsYM5M" aria-label="Watch Phulera Mein Cyber Crime, Part 2"><img src="img/work/cyberdost-phulera-2.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Phulera Mein Cyber Crime, Part 2</p></li>
+            <li class="slide"><a class="film" data-film="cyberdost-scam-calls" href="https://www.youtube.com/watch?v=7wTnUXZS5Eg" aria-label="Watch Aise calls aapko bhi aa rahe hain?"><img src="img/work/cyberdost-scam-calls.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Aise calls aapko bhi aa rahe hain?</p></li>
+            <li class="slide"><a class="film" data-film="cyberdost-panchayat" href="https://www.youtube.com/watch?v=AOBFfhWHu4o" aria-label="Watch Amitabh Bachchan and the Panchayat team"><img src="img/work/cyberdost-panchayat.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Amitabh Bachchan and the Panchayat team</p></li>
           </ul>
-          <ol class="slider__index" aria-label="CyberDost films">
-            <li><button type="button" aria-current="true">Phulera Mein Cyber Crime</button></li>
-            <li><button type="button">Phulera Mein Cyber Crime, Part 2</button></li>
-            <li><button type="button">Aise calls aapko bhi aa rahe hain?</button></li>
-            <li><button type="button">Amitabh Bachchan and the Panchayat team</button></li>
-          </ol>
         </div>
       </article>
 
       <article class="brand" id="marzi" data-field>
         <h3 class="huge">Marzi</h3>
         <p class="brand__cap">Marzi Meetups, with Suniel Shetty. Directed by Anand Iyer</p>
-        <div class="slider slider--one" role="group" aria-roledescription="carousel" aria-label="Marzi films">
-          <ul class="slider__track">
+        <div class="solo">
+          <ul class="solo__track">
             <li class="slide"><a href="https://www.instagram.com/reel/Debz-18x0q4/" target="_blank" rel="noopener" aria-label="Watch Find your kind on Instagram"><img src="img/work/marzi-find-your-kind.webp" alt="" width="960" height="540" loading="lazy"></a>
               <p class="slide__title">Find your kind ↗</p></li>
           </ul>
@@ -175,8 +172,8 @@
       <article class="brand" id="cu-online" data-field>
         <h3 class="huge">CU Online</h3>
         <p class="brand__cap">Chandigarh University Online, with Panchayat&#x27;s Vikas and Bhushan</p>
-        <div class="slider slider--one" role="group" aria-roledescription="carousel" aria-label="CU Online films">
-          <ul class="slider__track">
+        <div class="solo">
+          <ul class="solo__track">
             <li class="slide"><a class="film" data-film="cu-online-banrakas" href="https://www.youtube.com/watch?v=zCt4tXB0suY" aria-label="Watch Banrakas Ka Heist"><img src="img/work/cu-online-banrakas.webp" alt="" width="960" height="540" loading="lazy"></a>
               <p class="slide__title">Banrakas Ka Heist</p></li>
           </ul>
@@ -186,23 +183,21 @@
       <article class="brand" id="aadhar" data-field>
         <h3 class="huge">Aadhar</h3>
         <p class="brand__cap">Aadhar Housing Finance, Ghar Le Lo. Directed by Deepesh Saumitra Jagdish</p>
-        <div class="slider" role="group" aria-roledescription="carousel" aria-label="Aadhar films">
-          <ul class="slider__track">
-            <li class="slide" aria-label="1 of 2"><a class="film" data-film="aadhar-ghar-le-lo" href="https://www.youtube.com/watch?v=5IEB6-KknoI" aria-label="Watch Sawaal Nahi, Saath Pao"><img src="img/work/aadhar-ghar-le-lo.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="2 of 2"><a class="film" data-film="aadhar-daga-seth" href="https://www.youtube.com/watch?v=cd1QVHG54hs" aria-label="Watch Daga Seth Ka Challenge"><img src="img/work/aadhar-daga-seth.webp" alt="" width="960" height="540" loading="lazy"></a></li>
+        <div class="reel" aria-label="Aadhar films">
+          <ul class="reel__track">
+            <li class="slide"><a class="film" data-film="aadhar-ghar-le-lo" href="https://www.youtube.com/watch?v=5IEB6-KknoI" aria-label="Watch Sawaal Nahi, Saath Pao"><img src="img/work/aadhar-ghar-le-lo.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Sawaal Nahi, Saath Pao</p></li>
+            <li class="slide"><a class="film" data-film="aadhar-daga-seth" href="https://www.youtube.com/watch?v=cd1QVHG54hs" aria-label="Watch Daga Seth Ka Challenge"><img src="img/work/aadhar-daga-seth.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Daga Seth Ka Challenge</p></li>
           </ul>
-          <ol class="slider__index" aria-label="Aadhar films">
-            <li><button type="button" aria-current="true">Sawaal Nahi, Saath Pao</button></li>
-            <li><button type="button">Daga Seth Ka Challenge</button></li>
-          </ol>
         </div>
       </article>
 
       <article class="brand" id="ultratech" data-field>
         <h3 class="huge">UltraTech</h3>
         <p class="brand__cap">UltraTech Cement. Directed by Akshat Vijaywargya</p>
-        <div class="slider slider--one" role="group" aria-roledescription="carousel" aria-label="UltraTech films">
-          <ul class="slider__track">
+        <div class="solo">
+          <ul class="solo__track">
             <li class="slide"><a class="film" data-film="ultratech-ek-ghar" href="https://www.youtube.com/watch?v=gmoEBbsfT30" aria-label="Watch Ek Ghar Banaunga"><img src="img/work/ultratech-ek-ghar.webp" alt="" width="960" height="540" loading="lazy"></a>
               <p class="slide__title">Ek Ghar Banaunga</p></li>
           </ul>
@@ -212,21 +207,19 @@
       <article class="brand" id="wiom" data-field>
         <h3 class="huge">Wiom</h3>
         <p class="brand__cap">Recharge Waala Ghar Ka Net: stories of struggle and aspiration. Directed by Parth Manocha</p>
-        <div class="slider" role="group" aria-roledescription="carousel" aria-label="Wiom films">
-          <ul class="slider__track">
-            <li class="slide" aria-label="1 of 5"><a class="film" data-film="wiom-ek-kahani" href="https://www.youtube.com/watch?v=h2tKQ756nMs" aria-label="Watch Ek Kahani"><img src="img/work/wiom-ek-kahani.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="2 of 5"><a class="film" data-film="wiom-recharge" href="https://www.youtube.com/watch?v=J-zpxYp87gU" aria-label="Watch Recharge Waala Ghar Ka Net"><img src="img/work/wiom-recharge.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="3 of 5"><a class="film" data-film="wiom-newly-wed" href="https://drive.google.com/file/d/1zf1lv6_4J2HLRiSjgAY6XWjn7hT7jcsL/view" aria-label="Watch Newly Wed"><img src="img/work/wiom-newly-wed.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="4 of 5"><a class="film" data-film="wiom-preeti-guddu" href="https://drive.google.com/file/d/1lx2TFdIUFplOWQJP9y_XbMSNTu5r7Rps/view" aria-label="Watch Preeti &amp; Guddu"><img src="img/work/wiom-preeti-guddu.webp" alt="" width="960" height="540" loading="lazy"></a></li>
-            <li class="slide" aria-label="5 of 5"><a class="film" data-film="wiom-two-kids" href="https://drive.google.com/file/d/13i2K9l_GGiNd0cqgOdKI8uhV56eY3rS-/view" aria-label="Watch Two Kids"><img src="img/work/wiom-two-kids.webp" alt="" width="960" height="540" loading="lazy"></a></li>
+        <div class="reel reel--back" aria-label="Wiom films">
+          <ul class="reel__track">
+            <li class="slide"><a class="film" data-film="wiom-ek-kahani" href="https://www.youtube.com/watch?v=h2tKQ756nMs" aria-label="Watch Ek Kahani"><img src="img/work/wiom-ek-kahani.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Ek Kahani</p></li>
+            <li class="slide"><a class="film" data-film="wiom-recharge" href="https://www.youtube.com/watch?v=J-zpxYp87gU" aria-label="Watch Recharge Waala Ghar Ka Net"><img src="img/work/wiom-recharge.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Recharge Waala Ghar Ka Net</p></li>
+            <li class="slide"><a class="film" data-film="wiom-newly-wed" href="https://drive.google.com/file/d/1zf1lv6_4J2HLRiSjgAY6XWjn7hT7jcsL/view" aria-label="Watch Newly Wed"><img src="img/work/wiom-newly-wed.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Newly Wed</p></li>
+            <li class="slide"><a class="film" data-film="wiom-preeti-guddu" href="https://drive.google.com/file/d/1lx2TFdIUFplOWQJP9y_XbMSNTu5r7Rps/view" aria-label="Watch Preeti &amp; Guddu"><img src="img/work/wiom-preeti-guddu.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Preeti &amp; Guddu</p></li>
+            <li class="slide"><a class="film" data-film="wiom-two-kids" href="https://drive.google.com/file/d/13i2K9l_GGiNd0cqgOdKI8uhV56eY3rS-/view" aria-label="Watch Two Kids"><img src="img/work/wiom-two-kids.webp" alt="" width="960" height="540" loading="lazy"></a>
+              <p class="slide__title">Two Kids</p></li>
           </ul>
-          <ol class="slider__index" aria-label="Wiom films">
-            <li><button type="button" aria-current="true">Ek Kahani</button></li>
-            <li><button type="button">Recharge Waala Ghar Ka Net</button></li>
-            <li><button type="button">Newly Wed</button></li>
-            <li><button type="button">Preeti &amp; Guddu</button></li>
-            <li><button type="button">Two Kids</button></li>
-          </ol>
         </div>
       </article>
 
